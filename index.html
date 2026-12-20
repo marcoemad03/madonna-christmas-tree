@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>شجرة دكتور مادونا 🎄</title>
-<meta name="claude:search" content="A 3D Christmas tree page in Arabic with 100 wrapped gifts hanging on it. Tap a gift to unwrap it and read a personal wish and an encouraging Bible verse. Snowfall, twinkling lights, a glowing star and music-box carols set a festive night scene, with a progress counter and a finale after all gifts are opened.">
+<meta name="claude:search" content="A 3D Christmas tree page in Arabic with 100 wrapped gifts hanging on it. Tap a gift to unwrap it and read a personal wish and an encouraging Bible verse. Snowfall, fairy lights with several modes, a golden light ribbon, a snowman, floating sky lanterns you can send wishes on, a player of Arabic Christmas hymns and a name written in stars set a festive night scene, with a progress counter and a finale after all gifts are opened.">
 <meta name="description" content="١٠٠ هدية على شجرة الكريسماس… في كل هدية أمنية وآية من الإنجيل — من ماركو">
 <meta name="theme-color" content="#07111f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
@@ -142,6 +142,23 @@
   .finale-card h2{font-family:'Aref Ruqaa',serif;font-size:clamp(2rem,7vw,2.8rem);color:var(--wine);line-height:1.3}
   .finale-card .letter{font-size:clamp(1.05rem,3.8vw,1.25rem);line-height:2;margin:14px 0;color:#2a1a12;font-weight:600}
 
+  #player{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:10px;
+    background:rgba(10,22,40,.8);border:1px solid rgba(245,201,91,.32);border-radius:16px;padding:8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:340px}
+  #player[hidden]{display:none}
+  #ytWrap{width:128px;height:72px;border-radius:10px;overflow:hidden;flex:none;background:#000}
+  #ytWrap iframe{width:100%;height:100%;display:block;border:0}
+  .p-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .p-info small{color:var(--gold);font-size:.78rem;font-weight:700}
+  .p-info b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+  .p-btns{display:flex;gap:6px;margin-top:4px}
+  .p-btns button{width:40px;height:34px;border-radius:10px;border:1px solid rgba(245,201,91,.3);background:rgba(255,255,255,.07);color:var(--cream);font-size:1rem}
+  .p-btns button:hover{background:rgba(255,255,255,.15)}
+  .lantern-sheet{width:min(520px,100%)}
+  .lantern-sheet textarea{width:100%;margin:16px 0 12px;padding:14px 16px;border-radius:16px;border:1px solid rgba(245,201,91,.35);background:rgba(255,255,255,.06);
+    color:var(--cream);font:600 1.1rem/1.8 'Cairo',sans-serif;resize:vertical;min-height:110px}
+  .lantern-sheet textarea:focus{outline:2px solid var(--gold);outline-offset:2px}
+  .lantern-sheet .sheet-actions{align-items:center}
+  #wishCount{color:#b8c2d4;font-size:.85rem}
   @keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.15);opacity:1}}
   @keyframes fade{from{opacity:0}}
   @keyframes pop{from{opacity:0;transform:scale(.86) translateY(20px)}}
@@ -158,6 +175,9 @@
     .brand-sub{font-size:.8rem}
     .chip{font-size:.78rem;padding:.4rem .75rem}
     #hint{font-size:.8rem;top:calc(74px + env(safe-area-inset-top))}
+    #player{left:10px;bottom:calc(132px + env(safe-area-inset-bottom));padding:6px;gap:8px;max-width:calc(100vw - 20px)}
+    #ytWrap{width:96px;height:54px}
+    .p-info b{max-width:150px}
     .gift-card{padding:30px 18px 16px}
   }
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.2s!important}}
@@ -198,10 +218,20 @@
   <div class="controls">
     <button id="btnRandom" title="افتحي هدية عشوائية">🎲 <span>هدية عشوائية</span></button>
     <button id="btnList" title="كل الهدايا">🎁 <span>كل الهدايا</span></button>
+    <button id="btnLantern" title="اطلقي فانوس أمنية">🏮 <span>فانوس أمنية</span></button>
+    <button id="btnLights" title="غيّري شكل الأضواء">💡 <span>الأضواء</span></button>
     <button id="btnMusic" title="الموسيقى" aria-pressed="true">🎵 <span>الموسيقى</span></button>
     <button id="btnSnow" title="التلج" aria-pressed="true">❄️ <span>التلج</span></button>
   </div>
 </footer>
+<aside id="player" class="hud" hidden aria-label="ترانيم الميلاد">
+  <div id="ytWrap"><div id="yt"></div></div>
+  <div class="p-info">
+    <small>ترانيم الميلاد 🎶</small>
+    <b id="ytTitle">…</b>
+    <div class="p-btns"><button id="ytPrev" aria-label="الترنيمة السابقة">→</button><button id="ytPlay" aria-label="تشغيل أو إيقاف">⏸</button><button id="ytNext" aria-label="الترنيمة التالية">←</button></div>
+  </div>
+</aside>
 <div id="tooltip"></div>
 <div id="toast"></div>
 
@@ -242,6 +272,18 @@
       <button id="btnReset">↺ ابدئي من الأول</button>
     </div>
   </div>
+</div>
+
+<!-- Wish lantern -->
+<div id="lanternModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <form class="sheet lantern-sheet" id="lanternForm" role="dialog" aria-modal="true" aria-labelledby="lanternTitle">
+    <button type="button" class="close" data-close aria-label="إغلاق">✕</button>
+    <h2 id="lanternTitle">🏮 فانوس أمنية</h2>
+    <p class="sub">اكتبي أمنيتك، وسيبي الفانوس يطير بيها لفوق في السما…</p>
+    <textarea id="wishText" maxlength="140" rows="3" placeholder="أمنيتي هي…"></textarea>
+    <div class="sheet-actions"><span id="wishCount">٠ / ١٤٠</span><button class="gold" type="submit">اطلقي الفانوس ✨</button></div>
+  </form>
 </div>
 
 <!-- Finale -->
@@ -661,7 +703,7 @@ const specs = [];
 
 /* ---------------- Gifts: meshes ---------------- */
 function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-function makeGiftTexture(idx, pal, isOpen){
+function makeGiftTexture(idx, pal, isOpen, plain = false){
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d');
   const grd = g.createLinearGradient(0, 0, S, S); grd.addColorStop(0, pal.bg); grd.addColorStop(1, pal.bg2);
@@ -671,6 +713,7 @@ function makeGiftTexture(idx, pal, isOpen){
   g.globalAlpha = 1;
   g.fillStyle = pal.rib; g.fillRect(109, 0, 38, S); g.fillRect(0, 109, S, 38);
   g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(109, 0, 4, S); g.fillRect(143, 0, 4, S); g.fillRect(0, 109, S, 4); g.fillRect(0, 143, S, 4);
+  if(plain){ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
   roundRect(g, 40, 74, 176, 108, 18); g.fillStyle = '#fffaf0'; g.fill(); g.restore();
   roundRect(g, 47, 81, 162, 94, 13); g.strokeStyle = '#d9a83c'; g.lineWidth = 3; g.setLineDash([6, 5]); g.stroke(); g.setLineDash([]);
@@ -933,9 +976,37 @@ function runFx(){
   (function loop(){
     fctx.clearRect(0, 0, innerWidth, innerHeight);
     parts = parts.filter(p => p.life < p.max && p.y < innerHeight + 40);
+    if(nameFx){
+      const e = (performance.now() - nameFx.start) / nameFx.dur;
+      if(e >= 1) nameFx = null;
+      else {
+        const a = Math.min(1, e * 6, (1 - e) * 5) * 0.6;
+        const grd = fctx.createRadialGradient(nameFx.cx, nameFx.cy, 0, nameFx.cx, nameFx.cy, nameFx.r);
+        grd.addColorStop(0, `rgba(3,8,20,${a})`); grd.addColorStop(1, 'rgba(3,8,20,0)');
+        fctx.globalAlpha = 1; fctx.fillStyle = grd; fctx.fillRect(0, 0, innerWidth, innerHeight);
+      }
+    }
     for(const p of parts){
       p.life++;
       const fade = 1 - p.life / p.max;
+      if(p.t === 'n'){
+        if(p.life < p.d) continue;
+        const k = p.life - p.d;
+        if(p.life < p.max - 80){ p.x += (p.tx - p.x) * 0.06; p.y += (p.ty - p.y) * 0.06; }
+        else { p.vy = (p.vy || 0) + 0.04; p.y += p.vy; p.x += Math.sin(p.life * 0.05 + p.s) * 0.4; }
+        fctx.globalCompositeOperation = 'lighter';
+        fctx.globalAlpha = Math.min(1, k / 30) * Math.min(1, fade * 4) * (0.65 + 0.35 * Math.sin(p.life * 0.15 + p.s));
+        fctx.fillStyle = p.c; fctx.beginPath(); fctx.arc(p.x, p.y, isTouch ? 2 : 2.2, 0, TAU); fctx.fill();
+        fctx.globalCompositeOperation = 'source-over';
+        continue;
+      }
+      if(p.t === 's'){
+        p.x += p.vx; p.y += p.vy;
+        const grd = fctx.createLinearGradient(p.x, p.y, p.x - p.vx * 9, p.y - p.vy * 9);
+        grd.addColorStop(0, `rgba(255,250,230,${fade})`); grd.addColorStop(1, 'rgba(255,250,230,0)');
+        fctx.globalAlpha = 1; fctx.strokeStyle = grd; fctx.lineWidth = 2; fctx.beginPath(); fctx.moveTo(p.x, p.y); fctx.lineTo(p.x - p.vx * 9, p.y - p.vy * 9); fctx.stroke();
+        continue;
+      }
       if(p.t === 'c'){
         p.vy += 0.28; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
         fctx.save(); fctx.globalAlpha = Math.min(1, fade * 2); fctx.translate(p.x, p.y); fctx.rotate(p.rot);
@@ -1042,7 +1113,7 @@ giftModal.querySelector('.gift-nav').addEventListener('click', async e => {
   }
 });
 addEventListener('keydown', e => {
-  if(e.key === 'Escape'){ [giftModal, listModal, finaleModal].forEach(m => { if(!m.hidden) closeModal(m); }); }
+  if(e.key === 'Escape'){ [giftModal, listModal, finaleModal, $('#lanternModal')].forEach(m => { if(!m.hidden) closeModal(m); }); }
   if(!giftModal.hidden && giftModal.classList.contains('revealed')){
     if(e.key === 'ArrowLeft') openGift(current + 1);
     if(e.key === 'ArrowRight') openGift(current - 1);
@@ -1064,11 +1135,6 @@ $('#btnReset').onclick = () => {
   [...opened].forEach(i => { const o = giftObjs[i]; const old = o.mat.map; o.mat.map = makeGiftTexture(i, o.pal, false); o.mat.needsUpdate = true; old.dispose(); });
   opened.clear(); saveOpened(); finaleShown = false; try { localStorage.removeItem(STORE_KEY + '-finale'); } catch(e) {}
   updateProgress();
-};
-const btnMusic = $('#btnMusic');
-btnMusic.onclick = () => {
-  if(Audio.playing){ Audio.pause(); btnMusic.classList.add('off'); btnMusic.setAttribute('aria-pressed', 'false'); }
-  else { Audio.play(); btnMusic.classList.remove('off'); btnMusic.setAttribute('aria-pressed', 'true'); }
 };
 const btnSnow = $('#btnSnow');
 btnSnow.onclick = () => { snow.visible = !snow.visible; btnSnow.classList.toggle('off', !snow.visible); btnSnow.setAttribute('aria-pressed', String(snow.visible)); };
@@ -1096,7 +1162,7 @@ let hovered = null, downInfo = null, entered = false;
 function pick(cx, cy){
   pointer.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1);
   raycaster.setFromCamera(pointer, camera);
-  const hits = raycaster.intersectObjects([...pickables, star], false);
+  const hits = raycaster.intersectObjects([...pickables, star, ...extraPick], false);
   return hits.length ? hits[0].object : null;
 }
 function hideTooltip(){ tooltip.style.opacity = 0; if(hovered){ hovered.hoverTarget = 0; hovered = null; } canvas.style.cursor = ''; }
@@ -1109,7 +1175,10 @@ canvas.addEventListener('pointerup', e => {
   const obj = pick(e.clientX, e.clientY);
   if(!obj) return;
   if(obj.userData.star){ starEaster(e.clientX, e.clientY); return; }
-  openGift(obj.userData.index);
+  if(obj.userData.snowman){ snowmanHop = 1; Audio.chime(); showToast('⛄ كل سنة وانتي طيبة يا دكتورة!', 'رجل التلج بيقولك: ربنا يفرّح قلبك دايمًا'); return; }
+  if(obj.userData.present){ showToast('🎁 الهدايا الـ١٠٠ متعلّقة على الشجرة… دوّري عليهم! 😉', '', 3000); return; }
+  if(obj.userData.wish !== undefined){ showToast('🏮 «' + obj.userData.wish + '»', 'أمنيتك اللي طارت للسما'); return; }
+  if(obj.userData.index !== undefined) openGift(obj.userData.index);
 });
 let moveQueued = null;
 canvas.addEventListener('pointermove', e => {
@@ -1117,31 +1186,281 @@ canvas.addEventListener('pointermove', e => {
   if(!moveQueued) requestAnimationFrame(() => {
     const { x, y } = moveQueued; moveQueued = null;
     const obj = pick(x, y);
-    const o = obj && !obj.userData.star ? giftObjs[obj.userData.index] : null;
+    const o = obj && obj.userData.index !== undefined ? giftObjs[obj.userData.index] : null;
     if(hovered && hovered !== o) hovered.hoverTarget = 0;
     hovered = o;
     if(o){
       o.hoverTarget = 1; canvas.style.cursor = 'pointer';
       tooltip.textContent = `🎁 هدية رقم ${ar(o.idx + 1)}${opened.has(o.idx) ? ' • اتفتحت ✓' : ''}`;
       tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px'; tooltip.style.opacity = 1;
-    } else if(obj && obj.userData.star){
-      canvas.style.cursor = 'pointer'; tooltip.textContent = '⭐ نجمة بيت لحم'; tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px'; tooltip.style.opacity = 1;
+    } else if(obj && obj.userData.tip){
+      canvas.style.cursor = 'pointer'; tooltip.textContent = obj.userData.tip; tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px'; tooltip.style.opacity = 1;
     } else { canvas.style.cursor = ''; tooltip.style.opacity = 0; }
   });
   moveQueued = { x: e.clientX, y: e.clientY };
 });
 canvas.addEventListener('pointerleave', hideTooltip);
-let starSpin = 0, toastTimer = null;
+let starSpin = 0;
+star.userData.tip = '⭐ نجمة بيت لحم';
 function starEaster(x, y){
   starSpin = 1; Audio.cascade(); confetti(x, y, 90, 0.8);
-  toast.innerHTML = 'المجد لله في الأعالي، وعلى الأرض السلام، وبالناس المسرة ✨<small>(لوقا 2: 14)</small>';
-  toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+  nameInStars();
+  clearTimeout(starEaster.t);
+  starEaster.t = setTimeout(() => showToast('المجد لله في الأعالي، وعلى الأرض السلام، وبالناس المسرة ✨', '(لوقا 2: 14)'), 5800);
 }
+
+/* =====================================================================
+   Extras: Arabic hymns player, wish lanterns, snowman, presents,
+   light modes, name written in stars, shooting stars
+   ===================================================================== */
+
+/* ---------- Arabic Christmas hymns (official "Better Life – الحياة الأفضل" YouTube channel) ---------- */
+const HYMNS = [
+  { id: 'zBfpiASjtkI', t: 'أفراح الميلاد — الحياة الأفضل' },
+  { id: 'LpmtyqxUfbk', t: 'في الميلاد — الحياة الأفضل' },
+  { id: 'YwatXz3_K4Q', t: 'يوم ميلاد ملكنا — الحياة الأفضل رايز' },
+  { id: '-3EFGfIMe4Q', t: 'جانا المسيح — الحياة الأفضل رايز' },
+  { id: 'xWF1tyviYd4', t: 'عمانوئيل اسمه عجيب — الحياة الأفضل رايز' },
+  { id: '9c1sBbjrltk', t: 'ميدلي ترانيم الكريسماس — الحياة الأفضل' },
+];
+const btnMusic = $('#btnMusic');
+function syncMusicBtn(on){ btnMusic.classList.toggle('off', !on); btnMusic.setAttribute('aria-pressed', String(on)); }
+const Music = (() => {
+  let yt = null, ready = false, idx = 0, mode = 'none', fails = 0, checkTimer = null;
+  const card = $('#player'), titleEl = $('#ytTitle'), playBtn = $('#ytPlay');
+  const setTitle = () => { titleEl.textContent = HYMNS[idx].t; };
+  function loadApi(){
+    window.onYouTubeIframeAPIReady = () => {
+      try {
+        yt = new YT.Player('yt', {
+          videoId: HYMNS[idx].id, width: '128', height: '72',
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1, iv_load_policy: 3 },
+          events: { onReady: () => { ready = true; setTitle(); if(entered) card.hidden = false; }, onStateChange: onState, onError: onErr }
+        });
+      } catch(e) {}
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+    document.head.appendChild(s);
+  }
+  function onState(e){
+    if(e.data === 1){ fails = 0; mode = 'yt'; Audio.pause(); playBtn.textContent = '⏸'; syncMusicBtn(true); }
+    else if(e.data === 2){ playBtn.textContent = '▶'; if(mode === 'yt') syncMusicBtn(false); }
+    else if(e.data === 0) next(1);
+  }
+  function onErr(){ if(++fails >= HYMNS.length){ ready = false; card.hidden = true; fallback(); return; } next(1); }
+  function next(d){ idx = (idx + d + HYMNS.length) % HYMNS.length; setTitle(); if(ready) try { yt.loadVideoById(HYMNS[idx].id); } catch(e) {} }
+  function fallback(){ if(mode === 'yt') return; mode = 'box'; Audio.play(); syncMusicBtn(true); }
+  function start(){
+    if(ready){
+      card.hidden = false;
+      try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {}
+      clearTimeout(checkTimer);
+      checkTimer = setTimeout(() => { if(mode !== 'yt') fallback(); }, 3500);
+    } else fallback();
+  }
+  function toggle(){
+    if(mode === 'yt' && ready){ if(yt.getPlayerState() === 1) yt.pauseVideo(); else yt.playVideo(); }
+    else if(mode === 'box'){ if(Audio.playing){ Audio.pause(); syncMusicBtn(false); } else { Audio.play(); syncMusicBtn(true); } }
+    else start();
+  }
+  playBtn.onclick = () => { if(!ready) return; if(yt.getPlayerState() === 1) yt.pauseVideo(); else { Audio.pause(); yt.playVideo(); } };
+  $('#ytPrev').onclick = () => next(-1);
+  $('#ytNext').onclick = () => next(1);
+  return { loadApi, start, toggle };
+})();
+btnMusic.onclick = () => Music.toggle();
+
+/* ---------- toast helper ---------- */
+let toastTimer = null;
+function showToast(main, small = '', ms = 4500){
+  toast.textContent = ''; toast.append(main);
+  if(small){ const s = document.createElement('small'); s.textContent = small; toast.append(s); }
+  toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
+}
+
+/* ---------- Light modes ---------- */
+const LIGHT_MODES = ['دافي', 'ملوّن', 'قوس قزح', 'نبض دهبي'];
+let lightMode = 0;
+{
+  const MULTI = [[3, 0.3, 0.25], [0.35, 2.6, 0.5], [0.45, 1.0, 3.2], [3, 2.2, 0.4], [2.8, 0.7, 2.4], [0.4, 2.4, 2.8]];
+  lightData.forEach(L => { L.m = MULTI[Math.floor(rng() * MULTI.length)]; });
+}
+function lightColor(L, t, out){
+  if(lightMode === 2){ const h = ((L.p.y * 0.07 - t * 0.22) % 1 + 1) % 1; out.setHSL(h, 1, 0.5).multiplyScalar(3.2); return; }
+  if(lightMode === 3){ const k = 0.2 + 0.8 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 - L.p.y * 0.55), 2); out.setRGB(3 * k, 2.1 * k, 0.6 * k); return; }
+  const c = lightMode === 1 ? L.m : L.c, k = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * L.sp + L.ph)), 2);
+  out.setRGB(c[0] * k, c[1] * k, c[2] * k);
+}
+$('#btnLights').onclick = () => {
+  lightMode = (lightMode + 1) % LIGHT_MODES.length;
+  showToast('💡 الأضواء: ' + LIGHT_MODES[lightMode], '', 1800);
+};
+
+/* ---------- Extra things you can tap ---------- */
+const extraPick = [];
+
+/* Snowman */
+const snowman = new THREE.Group();
+{
+  const white = new THREE.MeshStandardMaterial({ color: 0xf6f9ff, roughness: 0.85 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.6 });
+  const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.userData.snowman = true; m.userData.tip = '⛄ رجل التلج'; snowman.add(m); extraPick.push(m); return m; };
+  add(new THREE.SphereGeometry(0.9, 28, 20), white, 0, 0.82, 0);
+  add(new THREE.SphereGeometry(0.66, 28, 20), white, 0, 2.0, 0);
+  add(new THREE.SphereGeometry(0.46, 28, 20), white, 0, 2.95, 0);
+  const eye = new THREE.SphereGeometry(0.06, 10, 8);
+  add(eye, black, -0.16, 3.05, 0.4); add(eye, black, 0.16, 3.05, 0.4);
+  [2.25, 2.0, 1.75].forEach(y => add(new THREE.SphereGeometry(0.065, 10, 8), black, 0, y, 0.64 - Math.abs(y - 2) * 0.1));
+  add(new THREE.ConeGeometry(0.075, 0.45, 12), new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.6 }), 0, 2.93, 0.62, Math.PI / 2);
+  const smile = new THREE.SphereGeometry(0.035, 8, 6);
+  for(let i = -2; i <= 2; i++) add(smile, black, i * 0.08, 2.8 - Math.cos(i * 0.5) * 0.04 + 0.04, 0.42);
+  const red = new THREE.MeshStandardMaterial({ color: 0xc8283a, roughness: 0.7 });
+  add(new THREE.TorusGeometry(0.44, 0.11, 10, 24), red, 0, 2.58, 0, Math.PI / 2);
+  add(new THREE.BoxGeometry(0.2, 0.55, 0.08), red, 0.25, 2.3, 0.42, 0, 0, 0.2);
+  add(new THREE.CylinderGeometry(0.6, 0.6, 0.06, 24), black, 0, 3.32, 0);
+  add(new THREE.CylinderGeometry(0.36, 0.38, 0.6, 24), black, 0, 3.62, 0);
+  add(new THREE.CylinderGeometry(0.385, 0.385, 0.1, 24), red, 0, 3.4, 0);
+  const wood = new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.9 });
+  add(new THREE.CylinderGeometry(0.03, 0.04, 1.1, 6), wood, -0.95, 2.25, 0, 0, 0, 1.0);
+  add(new THREE.CylinderGeometry(0.03, 0.04, 1.1, 6), wood, 0.95, 2.35, 0, 0, 0, -1.2);
+  snowman.position.set(6.3, 0, 3.4);
+  snowman.rotation.y = Math.atan2(-6.3, 16.6);
+  snowman.scale.setScalar(0.85);
+  scene.add(snowman);
+}
+let snowmanHop = 0;
+
+/* Big presents under the tree */
+{
+  const spots = [[0.5, 4.1, 1.0], [1.25, 4.4, 0.75], [2.2, 4.0, 0.9], [3.3, 4.3, 1.1], [4.3, 4.0, 0.8], [5.3, 4.3, 0.95], [-0.4, 4.6, 0.7]];
+  spots.forEach(([a, r, s], i) => {
+    const pal = PALETTES[(i * 3 + 1) % PALETTES.length];
+    const box = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ map: makeGiftTexture(0, pal, false, true), roughness: 0.5 }));
+    const g = new THREE.Group(); g.add(box);
+    const rm = ribbonMat(pal.rib);
+    const b1 = new THREE.Mesh(bowGeo, rm); b1.position.set(-0.14, 0.6, 0); b1.rotation.z = 0.7;
+    const b2 = new THREE.Mesh(bowGeo, rm); b2.position.set(0.14, 0.6, 0); b2.rotation.z = -0.7;
+    g.add(b1, b2);
+    g.scale.set(s * 1.15, s * (0.8 + (i % 3) * 0.15), s);
+    g.position.set(Math.cos(a) * r, g.scale.y / 2 + 0.06, Math.sin(a) * r);
+    g.rotation.y = -a + (rng() - 0.5) * 0.8;
+    box.userData.present = true; box.userData.tip = '🎁 هدية كبيرة';
+    extraPick.push(box); treeGroup.add(g);
+  });
+}
+
+/* Sky lanterns: ambient ones far away + the wishes she sends up */
+const LANTERN_KEY = STORE_KEY + '-lanterns';
+const lanternGeo = new THREE.CylinderGeometry(0.42, 0.3, 0.95, 14, 1, true);
+const lanternTopGeo = new THREE.CircleGeometry(0.42, 14);
+const lanternMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.05, 0.35), side: THREE.DoubleSide, toneMapped: false, fog: false });
+const lanternGlowMat = new THREE.SpriteMaterial({ map: radialTexture('rgba(255,170,80,0.9)', 'rgba(255,120,40,0)', 128), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false });
+const lanterns = [];
+function makeLantern(scale){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(lanternGeo, lanternMat);
+  const top = new THREE.Mesh(lanternTopGeo, lanternMat); top.rotation.x = -Math.PI / 2; top.position.y = 0.475;
+  const glow = new THREE.Sprite(lanternGlowMat); glow.scale.setScalar(2.6);
+  g.add(body, top, glow); g.scale.setScalar(scale);
+  scene.add(g);
+  return { g, body };
+}
+for(let i = 0; i < 16; i++){
+  const L = makeLantern(0.7 + rng() * 0.6);
+  const a = rng() * TAU, r = 28 + rng() * 45;
+  L.g.position.set(Math.cos(a) * r, 2 + rng() * 60, Math.sin(a) * r);
+  lanterns.push({ ...L, kind: 'ambient', vy: 0.5 + rng() * 0.5, ph: rng() * TAU });
+}
+let savedWishes = [];
+try { savedWishes = JSON.parse(localStorage.getItem(LANTERN_KEY) || '[]'); } catch(e) {}
+function addWishLantern(w, flying){
+  const L = makeLantern(1.1);
+  L.body.userData.wish = w.t; L.body.userData.tip = '🏮 أمنية';
+  extraPick.push(L.body);
+  if(flying) L.g.position.set(1.5, 2, 7.5); else L.g.position.set(w.x, w.y, w.z);
+  lanterns.push({ ...L, kind: 'wish', target: new THREE.Vector3(w.x, w.y, w.z), from: L.g.position.clone(), t: flying ? 0 : 1, ph: rng() * TAU });
+}
+savedWishes.forEach(w => addWishLantern(w, false));
+
+const lanternModal = $('#lanternModal'), wishText = $('#wishText');
+$('#btnLantern').onclick = () => { lanternModal.hidden = false; setTimeout(() => wishText.focus(), 50); };
+wishText.addEventListener('input', () => { $('#wishCount').textContent = ar(wishText.value.length) + ' / ١٤٠'; });
+$('#lanternForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = wishText.value.trim();
+  if(!t){ wishText.focus(); return; }
+  const a = rng() * TAU, r = 9 + rng() * 14;
+  const w = { t, x: Math.cos(a) * r, y: 24 + rng() * 14, z: Math.sin(a) * r - 4 };
+  savedWishes.push(w);
+  try { localStorage.setItem(LANTERN_KEY, JSON.stringify(savedWishes)); } catch(err) {}
+  addWishLantern(w, true);
+  wishText.value = ''; $('#wishCount').textContent = '٠ / ١٤٠';
+  lanternModal.hidden = true;
+  Audio.chime();
+  showToast('🏮 أمنيتك طارت لفوق… ربنا يحققها ✨', 'تقدري تدوسي على الفانوس في السما عشان تقري أمنيتك تاني');
+});
+{
+  const hot = window.claude?.hot;
+  hot?.snapshot?.(() => ({ wish: wishText.value }));
+  hot?.ready?.(d => { if(d && d.wish) wishText.value = d.wish; });
+}
+
+function updateExtras(dt, t){
+  for(const L of lanterns){
+    if(L.kind === 'ambient'){
+      L.g.position.y += L.vy * dt;
+      L.g.position.x += Math.sin(t * 0.3 + L.ph) * 0.15 * dt;
+      if(L.g.position.y > 75) L.g.position.y = 1;
+    } else {
+      if(L.t < 1){
+        L.t = Math.min(1, L.t + dt / 9);
+        const e = 1 - Math.pow(1 - L.t, 2);
+        L.g.position.lerpVectors(L.from, L.target, e);
+        L.g.position.x += Math.sin(t * 1.5 + L.ph) * 0.4 * (1 - L.t);
+      } else {
+        L.g.position.y = L.target.y + Math.sin(t * 0.6 + L.ph) * 0.35;
+      }
+    }
+    L.g.rotation.z = Math.sin(t * 0.8 + L.ph) * 0.06;
+  }
+  snowmanHop = Math.max(0, snowmanHop - dt * 1.4);
+  snowman.position.y = Math.abs(Math.sin(snowmanHop * Math.PI * 3)) * 0.5 * snowmanHop;
+  snowman.rotation.z = Math.sin(t * 9) * 0.05 * snowmanHop;
+}
+
+/* ---------- Name written in stars + shooting stars (2D overlay) ---------- */
+function screenOf(v3){ const p = v3.clone(); treeGroup.localToWorld(p); p.project(camera); return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight }; }
+let nameFx = null;
+function nameInStars(){
+  const W = innerWidth, H = innerHeight;
+  const c = document.createElement('canvas'); c.width = W; c.height = Math.round(H * 0.6);
+  const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillStyle = '#fff';
+  const big = Math.min(W * 0.24, 150), cy = H * 0.22;
+  nameFx = { start: performance.now(), cx: W / 2, cy: cy + big * 0.3, r: Math.max(W * 0.5, big * 2.6), dur: 7200 };
+  g.font = `700 ${big}px "Aref Ruqaa", "Amiri", serif`; g.fillText('مادونا', W / 2, cy);
+  g.font = `700 ${big * 0.36}px "Aref Ruqaa", "Amiri", serif`; g.fillText('كل سنة وانتي طيبة', W / 2, cy + big * 0.78);
+  const data = g.getImageData(0, 0, c.width, c.height).data;
+  const step = Math.max(3, Math.round(big / 40)), pts = [];
+  for(let y = 0; y < c.height; y += step) for(let x = 0; x < W; x += step) if(data[(y * W + x) * 4 + 3] > 120) pts.push([x, y]);
+  for(let i = pts.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  const src = screenOf(star.position), max = isTouch ? 1400 : 2200;
+  pts.slice(0, max).forEach(([tx, ty]) => parts.push({ t: 'n', x: src.x + (Math.random() - 0.5) * 20, y: src.y + (Math.random() - 0.5) * 20, tx, ty, d: Math.random() * 50, life: 0, max: 420, s: Math.random() * 6, c: Math.random() < 0.75 ? '#ffd98a' : '#ffffff' }));
+  runFx();
+}
+setInterval(() => {
+  if(!entered || reduceMotion || document.hidden || !giftModal.hidden || Math.random() < 0.35) return;
+  const x = innerWidth * (0.25 + Math.random() * 0.7), y = innerHeight * (0.04 + Math.random() * 0.22);
+  parts.push({ t: 's', x, y, vx: -(7 + Math.random() * 5), vy: 2.5 + Math.random() * 2, life: 0, max: 55 });
+  runFx();
+}, 7000);
+
 
 /* ---------------- Loop ---------------- */
 const clock = new THREE.Clock();
 const tmpC = new THREE.Color();
-let flyT = -1; const flyFrom = new THREE.Vector3(), flyTo = new THREE.Vector3();
+let flyT = -1, nameShown = false; const flyFrom = new THREE.Vector3(), flyTo = new THREE.Vector3();
 function frame(){
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
 
@@ -1150,13 +1469,13 @@ function frame(){
     const e = 1 - Math.pow(1 - flyT, 3);
     camera.position.lerpVectors(flyFrom, flyTo, e);
     camera.lookAt(TARGET);
-    if(flyT >= 1){ flyT = -1; controls.enabled = true; controls.update(); }
+    if(flyT >= 1){ flyT = -1; controls.enabled = true; controls.update(); if(!nameShown){ nameShown = true; setTimeout(nameInStars, 500); } }
   } else if(controls.enabled) controls.update();
   else { camera.position.set(Math.sin(t * 0.08) * 30, 13, Math.cos(t * 0.08) * 30); camera.lookAt(TARGET); }
 
   for(let i = 0; i < lightData.length; i++){
-    const L = lightData[i], k = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * L.sp + L.ph)), 2);
-    bulbs.setColorAt(i, tmpC.setRGB(L.c[0] * k, L.c[1] * k, L.c[2] * k));
+    lightColor(lightData[i], t, tmpC);
+    bulbs.setColorAt(i, tmpC);
   }
   bulbs.instanceColor.needsUpdate = true;
 
@@ -1189,6 +1508,7 @@ function frame(){
   dust.rotation.y = t * 0.05;
   dustMat.opacity = 0.5 + Math.sin(t * 1.7) * 0.25;
   if(!reduceMotion) updateRibbon(t);
+  updateExtras(dt, t);
   starRays.material.rotation = t * 0.12;
   starRays.material.opacity = 0.5 + Math.sin(t * 1.3) * 0.12 + starSpin * 0.3;
   stars.material.opacity = 0.75 + Math.sin(t * 0.7) * 0.1;
@@ -1210,6 +1530,7 @@ async function boot(){
     document.fonts.load('800 30px "Cairo"', '١٢٣'),
   ]).catch(() => {});
   await Promise.race([fontLoads, new Promise(r => setTimeout(r, 3500))]);
+  Music.loadApi();
   buildGifts();
   buildGrid();
   updateProgress();
@@ -1217,7 +1538,8 @@ async function boot(){
   const btn = $('#enterBtn');
   btn.disabled = false; btn.textContent = 'افتحي الشجرة ✨';
   btn.onclick = () => {
-    Audio.play();
+    entered = true;
+    Music.start();
     $('#intro').classList.add('gone');
     document.body.classList.add('entered');
     entered = true;
