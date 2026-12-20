@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>شجرة دكتور مادونا 🎄</title>
-<meta name="claude:search" content="A 3D Christmas tree page in Arabic with 100 wrapped gifts hanging on it. Tap a gift to unwrap it and read a personal wish and an encouraging Bible verse. Snowfall, fairy lights with several modes, a golden light ribbon, a snowman, floating sky lanterns you can send wishes on, a player of Arabic Christmas hymns and a name written in stars set a festive night scene, with a progress counter and a finale after all gifts are opened.">
+<meta name="claude:search" content="A 3D Christmas tree page in Arabic with 100 wrapped gifts hanging on it. Tap a gift to unwrap it and read a personal wish and an encouraging Bible verse. It opens with a wrapped welcome gift that starts the hymns, then a home page with a small animated tree and a note from Marco. Snowfall, fairy lights with several modes, a golden light ribbon, a snowman, floating sky lanterns you can send wishes on, a player of Arabic Christmas hymns and a name written in stars set a festive night scene, with a progress counter and a finale after all gifts are opened.">
 <meta name="description" content="١٠٠ هدية على شجرة الكريسماس… في كل هدية أمنية وآية من الإنجيل — من ماركو">
 <meta name="theme-color" content="#07111f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
@@ -24,14 +24,55 @@
   #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
 
   /* ---------- Intro ---------- */
-  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  #intro{position:fixed;inset:0;z-index:50;display:block;overflow-y:auto;
     background:radial-gradient(ellipse at 50% 35%,rgba(28,58,108,.55),rgba(4,9,20,.94) 72%);
     backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:opacity 1.4s ease,visibility 1.4s}
   #intro.gone{opacity:0;visibility:hidden}
-  .intro-inner{text-align:center;padding:2rem 1.4rem;max-width:640px}
-  .intro-star{font-size:3.2rem;color:var(--gold);line-height:1;text-shadow:0 0 26px rgba(245,201,91,.95);animation:pulse 2.4s ease-in-out infinite}
+  .stage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:calc(1.5rem + 96px + env(safe-area-inset-top)) 1.2rem calc(1.5rem + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+  body:not(.entered) #player{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%)}
+  .stage[hidden]{display:none}
+  #home{animation:fade 1s ease}
+  .gate-title{font-family:'Aref Ruqaa',serif;font-size:clamp(1.9rem,7vw,2.8rem);color:var(--gold);line-height:1.4;margin-bottom:1.6rem;
+    text-shadow:0 0 30px rgba(245,201,91,.35)}
+  .gate-gift{position:relative;width:210px;height:210px;border:0;background:none;cursor:pointer;animation:bob 2.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+  .gate-gift:disabled{cursor:wait;opacity:.75}
+  .gate-gift:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:20px}
+  .gate-gift::before{content:'';position:absolute;inset:-50px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.38),transparent 65%);animation:pulse 2.4s ease-in-out infinite}
+  .g-body{position:absolute;left:20px;right:20px;bottom:0;height:134px;background:linear-gradient(160deg,#d93a4d,#8f1626);border-radius:16px;
+    box-shadow:inset 0 -14px 0 rgba(0,0,0,.18),0 26px 50px rgba(0,0,0,.5)}
+  .g-body::after,.g-lid::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:32px;transform:translateX(-50%);background:linear-gradient(90deg,#d9a33c,#ffe08a,#d9a33c)}
+  .g-lid{position:absolute;left:6px;right:6px;top:38px;height:46px;background:linear-gradient(160deg,#e6505f,#a81c30);border-radius:13px;z-index:2;
+    box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform 1s cubic-bezier(.3,1.5,.5,1),opacity 1s}
+  .g-bow{position:absolute;top:-34px;left:50%;width:0;height:0;z-index:3}
+  .g-bow::before,.g-bow::after{content:'';position:absolute;top:0;width:52px;height:36px;border:10px solid #f3c552;border-radius:50%}
+  .g-bow::before{right:0;transform:rotate(-24deg)}.g-bow::after{left:0;transform:rotate(24deg)}
+  .g-tag{position:absolute;bottom:36px;left:50%;transform:translateX(-50%) rotate(-5deg);background:#fffaf0;color:#9e1b2b;font-family:'Aref Ruqaa',serif;
+    font-size:1.25rem;padding:.15rem .85rem;border-radius:8px;white-space:nowrap;z-index:3;box-shadow:0 3px 10px rgba(0,0,0,.3);transition:opacity .5s .35s}
+  .gate-gift.open{animation:none}
+  .gate-gift.open .g-lid{transform:translateY(-240px) rotate(-38deg);opacity:0}
+  .gate-gift.open .g-body,.gate-gift.open .g-tag{opacity:0;transition:opacity .5s .4s}
+  .gate-hint{margin-top:2.4rem;font-size:1.15rem;color:#ffe3a8;font-weight:700}
+  .gate-sub{margin-top:.4rem;color:#a9b4c8;font-size:.9rem}
+  .mini-tree{width:min(42vw,180px);height:auto;margin:.3rem auto 0;overflow:visible}
+  .t-layer{fill:url(#tg);stroke:#8fe0a0;stroke-width:1.4;stroke-dasharray:420;stroke-dashoffset:420;fill-opacity:0;animation:draw 1.3s var(--d) ease forwards}
+  .t-trunk{fill:#5a3a22;opacity:0;animation:fadeIn .6s .1s forwards}
+  .t-garland{fill:none;stroke:#f5c95b;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:160;stroke-dashoffset:160;animation:dash 1s var(--d) ease forwards}
+  .t-lights circle{opacity:0;animation:fadeIn .3s var(--d) forwards,twinkle 1.4s calc(var(--d) + .3s) ease-in-out infinite alternate}
+  .t-gifts rect{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:popIn .5s var(--d) cubic-bezier(.2,1.6,.4,1) forwards}
+  .t-star{fill:#ffd25a;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:popIn .7s 2.4s cubic-bezier(.2,1.6,.4,1) forwards;filter:drop-shadow(0 0 6px #ffd25a)}
+  .t-halo{opacity:0;animation:fadeIn 1s 2.6s forwards}
+  .facts{list-style:none;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+  .facts li{background:rgba(255,255,255,.07);border:1px solid rgba(245,201,91,.3);border-radius:14px;padding:.4rem .85rem;font-size:.92rem}
+  .facts b{color:var(--gold);font-size:1.12rem;margin-inline-end:.25rem}
+  @keyframes draw{60%{fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
+  @keyframes dash{to{stroke-dashoffset:0}}
+  @keyframes fadeIn{to{opacity:1}}
+  @keyframes twinkle{from{opacity:1}to{opacity:.3}}
+  @keyframes popIn{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
   .eyebrow{margin-top:.6rem;font-size:1.05rem;color:#ffd9a0;font-weight:700}
-  #intro h1{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:clamp(2.7rem,10vw,5.4rem);color:var(--gold);line-height:1.3;
+  #intro h1{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:clamp(2.5rem,9vw,4.6rem);color:var(--gold);line-height:1.3;
     text-shadow:0 3px 0 #7a5410,0 0 46px rgba(245,201,91,.35)}
   .lead{font-size:clamp(1rem,3.8vw,1.25rem);line-height:1.95;color:#eadfc8;margin:.6rem auto 0;max-width:30em}
   .signature{font-family:'Aref Ruqaa',serif;font-size:1.8rem;color:#ffcf8a;margin-top:.5rem}
@@ -142,7 +183,7 @@
   .finale-card h2{font-family:'Aref Ruqaa',serif;font-size:clamp(2rem,7vw,2.8rem);color:var(--wine);line-height:1.3}
   .finale-card .letter{font-size:clamp(1.05rem,3.8vw,1.25rem);line-height:2;margin:14px 0;color:#2a1a12;font-weight:600}
 
-  #player{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:21;display:flex;align-items:center;gap:10px;
+  #player{position:fixed;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;gap:10px;
     background:rgba(10,22,40,.8);border:1px solid rgba(245,201,91,.32);border-radius:16px;padding:8px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-width:340px}
   #player[hidden]{display:none}
   #ytWrap{width:128px;height:72px;border-radius:10px;overflow:hidden;flex:none;background:#000}
@@ -194,14 +235,45 @@
 <canvas id="fx"></canvas>
 
 <section id="intro">
-  <div class="intro-inner">
-    <div class="intro-star">✦</div>
+  <div id="gate" class="stage">
+    <p class="gate-title">في هدية مستنياكي ✨</p>
+    <button id="gateGift" class="gate-gift" aria-label="افتحي الهدية" disabled>
+      <span class="g-lid"><span class="g-bow"></span></span>
+      <span class="g-body"></span>
+      <span class="g-tag">إلى دكتور مادونا 💌</span>
+    </button>
+    <p class="gate-hint" id="gateHint">بنجهّز المفاجأة…</p>
+    <p class="gate-sub">🎶 اضغطي على الهدية والترانيم هتشتغل</p>
+  </div>
+  <div id="home" class="stage" hidden>
     <p class="eyebrow">عيد ميلاد مجيد 🎄</p>
     <h1>شجرة دكتور مادونا</h1>
-    <p class="lead">١٠٠ هدية متعلّقة على الشجرة… في كل هدية أمنية من القلب وآية من الإنجيل تشجّعك وتفرّح قلبك.</p>
-    <p class="signature">من ماركو 🎁</p>
+    <svg class="mini-tree" viewBox="0 0 200 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8a4a"/><stop offset="1" stop-color="#0d4426"/></linearGradient>
+        <radialGradient id="sg"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle class="t-halo" cx="100" cy="30" r="34" fill="url(#sg)"/>
+      <rect class="t-trunk" x="89" y="192" width="22" height="26" rx="3"/>
+      <path class="t-layer" style="--d:.2s" d="M100 98 L174 194 L26 194 Z"/>
+      <path class="t-layer" style="--d:.55s" d="M100 62 L156 138 L44 138 Z"/>
+      <path class="t-layer" style="--d:.9s" d="M100 30 L141 88 L59 88 Z"/>
+      <path class="t-garland" style="--d:1.4s" d="M72 78 Q100 94 129 74"/>
+      <path class="t-garland" style="--d:1.6s" d="M57 126 Q100 146 144 121"/>
+      <path class="t-garland" style="--d:1.8s" d="M41 182 Q100 206 160 178"/>
+      <g class="t-lights" id="miniLights"></g>
+      <g class="t-gifts">
+        <rect style="--d:2.1s" x="40" y="204" width="26" height="20" rx="3" fill="#c8283a"/>
+        <rect style="--d:2.25s" x="122" y="200" width="30" height="24" rx="3" fill="#f2c14e"/>
+        <rect style="--d:2.4s" x="150" y="210" width="20" height="14" rx="3" fill="#2d5fb0"/>
+        <rect style="--d:2.55s" x="66" y="212" width="18" height="12" rx="2" fill="#7b3fa0"/>
+      </g>
+      <polygon class="t-star" id="miniStar"/>
+    </svg>
+    <p class="lead">يا دكتور مادونا… جهّزتلك شجرة كريسماس فيها ١٠٠ هدية. في كل هدية أمنية من قلبي وآية من الإنجيل تشجّعك. افتحي هدية كل يوم… أو افتحيهم كلهم مرة واحدة 😄</p>
+    <ul class="facts"><li><b>١٠٠</b>هدية</li><li><b>١٠٠</b>آية</li><li id="homeFact"></li></ul>
     <button id="enterBtn" class="btn-primary" disabled>بنجهّز الشجرة…</button>
-    <p class="tiny">🎵 الموسيقى هتشتغل أول ما تدخلي</p>
+    <p class="signature">من ماركو 🎁</p>
   </div>
 </section>
 
@@ -224,7 +296,7 @@
     <button id="btnSnow" title="التلج" aria-pressed="true">❄️ <span>التلج</span></button>
   </div>
 </footer>
-<aside id="player" class="hud" hidden aria-label="ترانيم الميلاد">
+<aside id="player" hidden aria-label="ترانيم الميلاد">
   <div id="ytWrap"><div id="yt"></div></div>
   <div class="p-info">
     <small>ترانيم الميلاد 🎶</small>
@@ -940,12 +1012,12 @@ const Audio = (() => {
     musicBus.gain.cancelScheduledValues(ctx.currentTime); musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
   }
   function chime(){
-    if(!ctx) return; ctx.resume();
+    init(); ctx.resume();
     const t = ctx.currentTime + 0.02;
     [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => bell(f, t + i * 0.075, 0.18, sfxBus, 2.2));
   }
   function cascade(){
-    if(!ctx) return; ctx.resume();
+    init(); ctx.resume();
     const t = ctx.currentTime + 0.02, sc = [2093, 1760, 1568, 1318.5, 1174.7, 1046.5, 1318.5, 1568, 2093];
     sc.forEach((f, i) => bell(f, t + i * 0.09, 0.14, sfxBus, 2.4));
   }
@@ -1152,6 +1224,9 @@ function updateCountdown(){
   else if(days === 2) txt = 'باقي يومين على عيد الميلاد 🎄';
   else txt = `باقي ${ar(days)} يوم على عيد الميلاد المجيد 🎄`;
   $('#countdown').textContent = txt;
+  const hf = $('#homeFact'); hf.textContent = '';
+  if(days === 0) hf.textContent = '✨ النهارده العيد';
+  else { const b = document.createElement('b'); b.textContent = ar(days); hf.append(b, days <= 10 ? 'أيام على العيد' : 'يوم على العيد'); }
 }
 updateCountdown(); setInterval(updateCountdown, 60000);
 
@@ -1226,7 +1301,7 @@ const HYMNS = [
 const btnMusic = $('#btnMusic');
 function syncMusicBtn(on){ btnMusic.classList.toggle('off', !on); btnMusic.setAttribute('aria-pressed', String(on)); }
 const Music = (() => {
-  let yt = null, ready = false, idx = 0, mode = 'none', fails = 0, checkTimer = null;
+  let yt = null, ready = false, idx = 0, mode = 'none', fails = 0, checkTimer = null, started = false;
   const card = $('#player'), titleEl = $('#ytTitle'), playBtn = $('#ytPlay');
   const setTitle = () => { titleEl.textContent = HYMNS[idx].t; };
   function loadApi(){
@@ -1235,7 +1310,7 @@ const Music = (() => {
         yt = new YT.Player('yt', {
           videoId: HYMNS[idx].id, width: '128', height: '72',
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1, iv_load_policy: 3 },
-          events: { onReady: () => { ready = true; setTitle(); if(entered) card.hidden = false; }, onStateChange: onState, onError: onErr }
+          events: { onReady: () => { ready = true; setTitle(); if(started){ card.hidden = false; if(mode !== 'yt') try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {} } }, onStateChange: onState, onError: onErr }
         });
       } catch(e) {}
     };
@@ -1252,6 +1327,7 @@ const Music = (() => {
   function next(d){ idx = (idx + d + HYMNS.length) % HYMNS.length; setTitle(); if(ready) try { yt.loadVideoById(HYMNS[idx].id); } catch(e) {} }
   function fallback(){ if(mode === 'yt') return; mode = 'box'; Audio.play(); syncMusicBtn(true); }
   function start(){
+    started = true;
     if(ready){
       card.hidden = false;
       try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {}
@@ -1267,7 +1343,7 @@ const Music = (() => {
   playBtn.onclick = () => { if(!ready) return; if(yt.getPlayerState() === 1) yt.pauseVideo(); else { Audio.pause(); yt.playVideo(); } };
   $('#ytPrev').onclick = () => next(-1);
   $('#ytNext').onclick = () => next(1);
-  return { loadApi, start, toggle };
+  return { loadApi, start, toggle, get started(){ return started; } };
 })();
 btnMusic.onclick = () => Music.toggle();
 
@@ -1524,22 +1600,43 @@ addEventListener('resize', () => {
 });
 
 /* ---------------- Boot ---------------- */
+let gateOpened = false;
+function openGate(){
+  if(gateOpened) return; gateOpened = true;
+  Music.start();
+  Audio.chime();
+  const g = $('#gateGift'); g.classList.add('open');
+  const r = g.getBoundingClientRect();
+  confetti(r.left + r.width / 2, r.top + r.height * 0.3, 170);
+  setTimeout(() => { $('#gate').hidden = true; $('#home').hidden = false; $('#intro').scrollTop = 0; }, reduceMotion ? 100 : 1000);
+}
+{
+  // little lights + star for the home-page tree
+  const pts = [[78,80],[100,86],[122,78],[62,124],[84,134],[108,138],[132,128],[48,178],[70,188],[96,194],[122,192],[148,182],[90,108],[115,160],[76,156],[130,104]];
+  const cols = ['#ffd25a', '#ff5a6e', '#7fd6ff', '#fff3c4', '#9cff9c'];
+  $('#miniLights').innerHTML = pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.2" fill="${cols[i % cols.length]}" style="--d:${(1.5 + i * 0.07).toFixed(2)}s"/>`).join('');
+  const sp = []; for(let i = 0; i < 10; i++){ const r = i % 2 ? 6.5 : 15, a = -Math.PI / 2 + i * Math.PI / 5; sp.push((100 + Math.cos(a) * r).toFixed(1) + ',' + (30 + Math.sin(a) * r).toFixed(1)); }
+  $('#miniStar').setAttribute('points', sp.join(' '));
+}
 async function boot(){
+  Music.loadApi();
+  const gate = $('#gateGift');
+  gate.disabled = false; gate.onclick = openGate;
+  $('#gateHint').textContent = 'اضغطي على الهدية عشان تفتحيها 🎁';
   const fontLoads = Promise.all([
     document.fonts.load('700 40px "Aref Ruqaa"', 'من ماركو'),
     document.fonts.load('800 30px "Cairo"', '١٢٣'),
   ]).catch(() => {});
   await Promise.race([fontLoads, new Promise(r => setTimeout(r, 3500))]);
-  Music.loadApi();
   buildGifts();
   buildGrid();
   updateProgress();
   requestAnimationFrame(frame);
   const btn = $('#enterBtn');
-  btn.disabled = false; btn.textContent = 'افتحي الشجرة ✨';
+  btn.disabled = false; btn.textContent = 'ادخلي الشجرة 🎄';
   btn.onclick = () => {
     entered = true;
-    Music.start();
+    if(!Music.started) Music.start();
     $('#intro').classList.add('gone');
     document.body.classList.add('entered');
     entered = true;
