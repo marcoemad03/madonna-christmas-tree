@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>شجرة دكتور مادونا 🎄</title>
-<meta name="claude:search" content="A 3D Christmas tree page in Arabic with 100 wrapped gifts hanging on it. Tap a gift to unwrap it and read a personal wish and an encouraging Bible verse. It opens with a short story: a walk down a snowy lamp-lit road, knocking on a door that swings open, and a wrapped gift, then a home page with a small animated tree and a note from Marco. Snowfall, fairy lights with several modes, a golden light ribbon, a snowman, floating sky lanterns you can send wishes on, a player of Arabic Christmas hymns, ornament-shaped buttons on a light garland, a fireworks show, a photo of the tree and a name written in stars set a festive night scene, with a progress counter and a finale after all gifts are opened.">
+<meta name="claude:search" content="A 3D Christmas tree page in Arabic with 100 wrapped gifts hanging on it. Tap a gift to unwrap it and read a personal wish and an encouraging Bible verse. It opens with a short 3D story: a first-person walk with footsteps in the snow down a lamp-lit road between snowy firs to a log cabin, knocking on its door as it swings open onto warm light, and a wrapped gift, then a home page with a small animated tree and a note from Marco. Snowfall, fairy lights with several modes, a golden light ribbon, a snowman, floating sky lanterns you can send wishes on, a player of Arabic Christmas hymns, ornament-shaped buttons on a light garland, a fireworks show, a photo of the tree and a name written in stars set a festive night scene, with a progress counter and a finale after all gifts are opened.">
 <meta name="description" content="١٠٠ هدية على شجرة الكريسماس… في كل هدية أمنية وآية من الإنجيل — من ماركو">
 <meta name="theme-color" content="#07111f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
@@ -203,6 +203,22 @@
   #wishCount{color:#b8c2d4;font-size:.85rem}
 
   /* ---------- Story ---------- */
+  #intro.story{background:linear-gradient(180deg,rgba(3,8,20,.6),rgba(3,8,20,0) 32%,rgba(3,8,20,0) 68%,rgba(3,8,20,.62));backdrop-filter:none;-webkit-backdrop-filter:none}
+  #intro.story #introSnow{display:none}
+  #intro .scene3d{justify-content:space-between;padding-top:calc(92px + env(safe-area-inset-top));padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+  .s-ui{transition:opacity .8s}
+  .scene3d.walking .s-ui{opacity:0;pointer-events:none}
+  .scene3d .scene-title{text-shadow:0 2px 14px rgba(0,0,0,.65),0 0 30px rgba(245,201,91,.35)}
+  .scene3d .scene-text{text-shadow:0 1px 8px rgba(0,0,0,.85);color:#fff3dc}
+  .walk-cap{position:absolute;left:0;right:0;top:40%;text-align:center;font-family:'Aref Ruqaa',serif;font-size:clamp(1.4rem,5.5vw,2.1rem);color:#ffe3a8;
+    text-shadow:0 2px 14px rgba(0,0,0,.8);opacity:0;transition:opacity 1.2s;pointer-events:none;padding:0 1rem}
+  .walk-cap.show{opacity:1}
+  #tapStart{position:fixed;inset:0;z-index:6;border:0;display:grid;place-items:center;background:rgba(3,8,20,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+    color:var(--cream);font-family:inherit;cursor:pointer;transition:opacity .9s,visibility .9s;width:100%}
+  #tapStart.gone{opacity:0;visibility:hidden;pointer-events:none}
+  .tap-ico{font-size:3.6rem;line-height:1;animation:pulse 1.6s ease-in-out infinite}
+  .tap-t{font-family:'Aref Ruqaa',serif;font-size:clamp(2rem,8vw,2.8rem);color:var(--gold);margin-top:.6rem;text-shadow:0 0 30px rgba(245,201,91,.4)}
+  .tap-s{color:#eadfc8;font-size:1.08rem;margin-top:.2rem}
   #fx{z-index:60}
   #introSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
   #intro .stage{position:relative;z-index:2}
@@ -345,73 +361,19 @@
 <canvas id="scene" tabindex="0" aria-label="شجرة الكريسماس ثلاثية الأبعاد وعليها ١٠٠ هدية"></canvas>
 <canvas id="fx"></canvas>
 
-<section id="intro">
+<section id="intro" class="story">
   <canvas id="introSnow"></canvas>
   <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-  <div id="s1" class="stage scene">
-    <p class="scene-title">ليلة عيد الميلاد ✨</p>
-    <div class="frame" id="road">
-      <svg viewBox="0 0 400 300" aria-hidden="true">
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081733"/><stop offset=".7" stop-color="#1f3d6e"/><stop offset="1" stop-color="#36578c"/></linearGradient>
-          <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d8ee"/><stop offset="1" stop-color="#f4f8ff"/></linearGradient>
-          <radialGradient id="glowY"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-          <radialGradient id="moonG"><stop offset="0" stop-color="#fffbe8"/><stop offset=".55" stop-color="#f3ecd0"/><stop offset="1" stop-color="#f3ecd0" stop-opacity="0"/></radialGradient>
-          <g id="pine"><path d="M0-40 L14-14 L7-14 L19 6 L-19 6 L-7-14 L-14-14 Z" fill="#163f2b"/><path d="M0-40 L7-27 L-7-27 Z M-9-16 L9-16 L5-20 L-5-20 Z" fill="#f4f8ff"/><rect x="-2.5" y="6" width="5" height="7" fill="#3a2414"/></g>
-          <g id="lamp"><rect x="-1.2" y="-34" width="2.4" height="34" fill="#2b2b33"/><rect x="-4" y="-40" width="8" height="7" rx="1.5" fill="#ffd27a"/><circle class="lampglow" cx="0" cy="-36" r="16" fill="url(#glowY)"/></g>
-        </defs>
-        <g id="world">
-          <rect width="400" height="300" fill="url(#sky)"/>
-          <g fill="#fff">
-            <circle class="tw" cx="30" cy="30" r="1.3"/><circle class="tw" cx="90" cy="18" r="1" style="animation-delay:.6s"/><circle class="tw" cx="150" cy="44" r="1.2" style="animation-delay:1.2s"/>
-            <circle class="tw" cx="250" cy="22" r="1.1" style="animation-delay:.3s"/><circle class="tw" cx="300" cy="50" r="1.4" style="animation-delay:.9s"/><circle class="tw" cx="365" cy="26" r="1" style="animation-delay:1.5s"/>
-            <circle class="tw" cx="60" cy="70" r=".9" style="animation-delay:1.8s"/><circle class="tw" cx="210" cy="60" r=".9" style="animation-delay:.2s"/><circle class="tw" cx="340" cy="84" r="1" style="animation-delay:1.1s"/>
-          </g>
-          <circle cx="322" cy="52" r="34" fill="url(#moonG)" opacity=".8"/><circle cx="322" cy="52" r="15" fill="#fffbe8"/>
-          <path d="M0 150 Q60 112 130 132 T260 124 T400 140 V300 H0Z" fill="#a9bddb"/>
-          <path d="M0 170 Q90 136 200 150 T400 160 V300 H0Z" fill="url(#snowG)"/>
-          <g transform="translate(200 128)">
-            <circle r="30" fill="url(#glowY)" opacity=".7"/>
-            <path d="M-13 0 V-11 L0-21 L13-11 V0Z" fill="#7a3f2b"/><path d="M-16-10 L0-24 L16-10 L13-10 L0-21 L-13-10Z" fill="#f4f8ff"/>
-            <rect x="-9" y="-9" width="5" height="5" fill="#ffd27a"/><rect x="4" y="-9" width="5" height="5" fill="#ffd27a"/><rect x="-2.5" y="-7" width="5" height="7" fill="#ffcf6a"/>
-            <rect x="6" y="-25" width="3.5" height="7" fill="#5a2d1e"/>
-            <circle class="smoke" cx="8" cy="-27" r="2.5" fill="#dfe6f2"/><circle class="smoke" cx="8" cy="-27" r="2.5" fill="#dfe6f2" style="animation-delay:1.3s"/><circle class="smoke" cx="8" cy="-27" r="2.5" fill="#dfe6f2" style="animation-delay:2.6s"/>
-          </g>
-          <path d="M196 130 C 186 160, 150 190, 170 222 C 186 250, 140 276, 110 300 L 290 300 C 250 276, 226 250, 232 222 C 240 190, 214 160, 204 130 Z" fill="#fbfdff" stroke="#d8e3f3" stroke-width="1.5"/>
-          <g fill="#c5d3e8">
-            <ellipse class="foot" cx="198" cy="282" rx="5" ry="2.6" style="animation-delay:.2s"/><ellipse class="foot" cx="208" cy="266" rx="4.6" ry="2.4" style="animation-delay:.5s"/>
-            <ellipse class="foot" cx="197" cy="250" rx="4.2" ry="2.2" style="animation-delay:.8s"/><ellipse class="foot" cx="206" cy="236" rx="3.8" ry="2" style="animation-delay:1.1s"/>
-            <ellipse class="foot" cx="196" cy="222" rx="3.4" ry="1.8" style="animation-delay:1.4s"/><ellipse class="foot" cx="204" cy="208" rx="3" ry="1.6" style="animation-delay:1.7s"/>
-          </g>
-          <use href="#lamp" transform="translate(158 240) scale(1.15)"/><use href="#lamp" transform="translate(246 236) scale(1.1)"/>
-          <use href="#lamp" transform="translate(176 186) scale(.7)"/><use href="#lamp" transform="translate(228 184) scale(.66)"/>
-          <use href="#lamp" transform="translate(188 152) scale(.4)"/><use href="#lamp" transform="translate(212 151) scale(.38)"/>
-          <use href="#pine" transform="translate(40 230) scale(1.7)"/><use href="#pine" transform="translate(95 200) scale(1.1)"/><use href="#pine" transform="translate(130 170) scale(.7)"/>
-          <use href="#pine" transform="translate(360 236) scale(1.8)"/><use href="#pine" transform="translate(310 205) scale(1.15)"/><use href="#pine" transform="translate(272 172) scale(.7)"/>
-          <use href="#pine" transform="translate(12 175) scale(.9)"/><use href="#pine" transform="translate(392 180) scale(.9)"/>
-        </g>
-      </svg>
-    </div>
-    <p class="scene-text">التلج نازل… والترانيم شغالة… والطريق منوّر، وفي آخره بيت صغير مستنيكي 🏡</p>
-    <button id="walkBtn" class="btn-primary">يلا نمشي 👣</button>
+  <div id="s1" class="stage scene3d">
+    <div class="s-ui s-top"><p class="scene-title">ليلة عيد الميلاد ✨</p><p class="scene-text">التلج نازل والطريق منوّر… وفي آخره بيت صغير مستنيكي 🏡</p></div>
+    <p class="walk-cap" id="walkCaption">سامعة الترانيم جاية من البيت؟ 🎶</p>
+    <div class="s-ui s-bottom"><button id="walkBtn" class="btn-primary">يلا نمشي 👣</button></div>
   </div>
-  <div id="s2" class="stage scene" hidden>
-    <p class="scene-title">وصلنا البيت 🏠</p>
-    <div class="house" id="house">
-      <div class="win l"><i></i></div><div class="win r"><i></i></div>
-      <div class="lantern2"></div>
-      <div class="doorway">
-        <div class="doorlight"></div>
-        <button class="door" id="door" aria-label="اخبطي على الباب">
-          <span class="wreath"><b style="left:8%;top:40%"></b><b style="right:8%;top:40%"></b><b style="left:28%;top:8%"></b><b style="right:28%;top:8%"></b><b style="left:28%;bottom:10%"></b><b style="right:28%;bottom:10%"></b><em>🎀</em></span>
-          <span class="knob"></span>
-        </button>
-      </div>
-      <div class="mat">أهلاً ❤</div>
-    </div>
-    <p class="scene-text">سامعة الترانيم جوه؟ الباب ده وراه مفاجأة… اخبطي عليه 🚪</p>
-    <button id="knockBtn" class="btn-primary">اخبطي على الباب ✊</button>
+  <div id="s2" class="stage scene3d" hidden>
+    <div class="s-ui s-top"><p class="scene-title">وصلنا البيت 🏠</p><p class="scene-text">الباب ده وراه مفاجأة… اخبطي عليه 🚪</p></div>
+    <div class="s-ui s-bottom"><button id="knockBtn" class="btn-primary">اخبطي على الباب ✊</button></div>
   </div>
+  <button id="tapStart" aria-label="ابدئي"><span><span class="tap-ico">🎧</span><span class="tap-t" style="display:block">علّي الصوت 🔊</span><span class="tap-s" style="display:block">واضغطي في أي حتة عشان نبدأ الحكاية</span></span></button>
   <div id="gate" class="stage" hidden>
     <p class="gate-title">جوه البيت… جنب الشجرة، في هدية مستنياكي ✨</p>
     <button id="gateGift" class="gate-gift" aria-label="افتحي الهدية" disabled>
@@ -745,7 +707,8 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.18;
 
 const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
+const renderPass = new RenderPass(scene, camera);
+composer.addPass(renderPass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.75, 0.5, 1.0);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
@@ -1502,7 +1465,7 @@ const Music = (() => {
     document.head.appendChild(s);
   }
   function onState(e){
-    if(e.data === 1){ fails = 0; mode = 'yt'; Audio.pause(); playBtn.textContent = '⏸'; syncMusicBtn(true); }
+    if(e.data === 1){ fails = 0; mode = 'yt'; Audio.pause(); playBtn.textContent = '⏸'; syncMusicBtn(true); try { if(!yt.isMuted()) document.dispatchEvent(new Event('hymnplaying')); } catch(err) {} }
     else if(e.data === 2){ playBtn.textContent = '▶'; if(mode === 'yt') syncMusicBtn(false); }
     else if(e.data === 0) next(1);
   }
@@ -1518,7 +1481,7 @@ const Music = (() => {
     started = true;
     if(ready){
       card.hidden = false;
-      try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {}
+      try { if(mode !== 'yt' || yt.isMuted()) yt.seekTo(0, true); yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {}
       clearTimeout(checkTimer);
       checkTimer = setTimeout(() => { if(mode !== 'yt') fallback(); }, 3500);
     } else fallback();
@@ -1729,12 +1692,449 @@ setInterval(() => {
 }, 7000);
 
 
+/* ---------------- 3D story: the walk down the snowy road to the house ---------------- */
+const story = { active: true, phase: 'idle', walkT: 0, doorT: 0, enterT: 0, knockT: -1, lastStep: 0 };
+const sScene = new THREE.Scene();
+sScene.fog = new THREE.FogExp2(0x0c1c3a, 0.03);
+sScene.environment = scene.environment; sScene.environmentIntensity = 0.12;
+const sCam = new THREE.PerspectiveCamera(innerWidth < innerHeight ? 62 : 50, innerWidth / innerHeight, 0.05, 500);
+sScene.add(new THREE.Mesh(sky.geometry, sky.material));
+sScene.add(new THREE.Points(stars.geometry, stars.material));
+{
+  const m = new THREE.Mesh(moon.geometry, moon.material); m.position.set(60, 75, -200); sScene.add(m);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: new THREE.Color(0.35, 0.4, 0.55), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  halo.scale.setScalar(80); halo.position.copy(m.position); sScene.add(halo);
+}
+sScene.add(new THREE.HemisphereLight(0x8aa6e8, 0x1a2036, 0.42));
+{ const l = new THREE.DirectionalLight(0xc6d8ff, 0.75); l.position.set(30, 40, -60); sScene.add(l); }
+
+const HOUSE_Z = -50, HW = 7, HD = 6, HH = 3.2, ROAD_W = 1.6;
+const rawRoadX = z => Math.sin(z * 0.075) * 2.4 + Math.sin(z * 0.023 + 1) * 1.6;
+const HOUSE_X = rawRoadX(HOUSE_Z + HD / 2 + 14);
+const roadX = z => THREE.MathUtils.lerp(HOUSE_X, rawRoadX(z), THREE.MathUtils.smoothstep(z, HOUSE_Z + HD / 2 + 2, HOUSE_Z + HD / 2 + 14));
+const FRONT_Z = HOUSE_Z + HD / 2;
+function groundH(x, z){
+  const d = Math.abs(x - roadX(z));
+  const bank = Math.exp(-Math.pow((d - ROAD_W - 0.5) / 0.5, 2)) * 0.3;
+  const hills = THREE.MathUtils.smoothstep(d, 3, 16) * (Math.sin(x * 0.16) * Math.cos(z * 0.13) * 0.9 + Math.sin(x * 0.05 + z * 0.07) * 1.7 + Math.sin(x * 0.9 + z * 0.7) * 0.06);
+  const sunk = d < ROAD_W ? -0.05 * (1 - d / ROAD_W) : 0;
+  const k = THREE.MathUtils.smoothstep(Math.hypot((x - HOUSE_X) * 0.8, z - HOUSE_Z), 6, 12);
+  return (bank + hills) * k + sunk;
+}
+
+/* textures */
+function canvasTex(w, h, draw, repeat){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if(repeat){ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+const r01 = () => Math.random();
+const logTex = canvasTex(512, 512, (g, w, h) => {
+  const rows = 8, rh = h / rows;
+  for(let i = 0; i < rows; i++){
+    const y = i * rh, L = 26 + r01() * 8;
+    const grd = g.createLinearGradient(0, y, 0, y + rh);
+    grd.addColorStop(0, `hsl(24,38%,${L - 14}%)`); grd.addColorStop(0.3, `hsl(26,40%,${L + 4}%)`); grd.addColorStop(0.6, `hsl(25,38%,${L}%)`); grd.addColorStop(1, `hsl(22,36%,${L - 16}%)`);
+    g.fillStyle = grd; g.fillRect(0, y, w, rh);
+    g.strokeStyle = 'rgba(30,15,5,.35)'; g.lineWidth = 1;
+    for(let k = 0; k < 14; k++){ const yy = y + 6 + r01() * (rh - 12); g.beginPath(); g.moveTo(0, yy); for(let x = 0; x <= w; x += 32) g.lineTo(x, yy + Math.sin(x * 0.02 + k) * 2); g.stroke(); }
+    for(let k = 0; k < 3; k++){ g.fillStyle = 'rgba(40,20,8,.55)'; g.beginPath(); g.ellipse(r01() * w, y + rh * (0.35 + r01() * 0.3), 6 + r01() * 6, 3 + r01() * 2, 0, 0, TAU); g.fill(); }
+    g.fillStyle = 'rgba(15,8,3,.9)'; g.fillRect(0, y + rh - 3, w, 3);
+    g.fillStyle = 'rgba(235,240,250,.35)'; g.fillRect(0, y + rh - 5, w, 2);
+  }
+}, [2, 1]);
+const doorTex = canvasTex(256, 512, (g, w, h) => {
+  g.fillStyle = '#7a1822'; g.fillRect(0, 0, w, h);
+  for(let i = 0; i < 5; i++){
+    const x = i * w / 5;
+    g.fillStyle = `hsl(355,55%,${22 + r01() * 6}%)`; g.fillRect(x + 2, 0, w / 5 - 4, h);
+    g.strokeStyle = 'rgba(0,0,0,.25)'; for(let k = 0; k < 10; k++){ const xx = x + 6 + r01() * (w / 5 - 12); g.beginPath(); g.moveTo(xx, 0); g.lineTo(xx + (r01() - 0.5) * 6, h); g.stroke(); }
+  }
+  g.fillStyle = '#4e0e15'; g.fillRect(0, h * 0.18, w, 22); g.fillRect(0, h * 0.78, w, 22);
+  g.save(); g.translate(w / 2, h / 2); g.rotate(Math.atan2(h * 0.6, w)); g.fillRect(-h * 0.36, -10, h * 0.72, 20); g.restore();
+  g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, 0, w, h);
+});
+const winTex = canvasTex(256, 256, (g, w, h) => {
+  const grd = g.createRadialGradient(w * 0.5, h * 0.6, 10, w * 0.5, h * 0.6, w * 0.8);
+  grd.addColorStop(0, '#fff2c8'); grd.addColorStop(0.5, '#ffbe62'); grd.addColorStop(1, '#c76a24');
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(70,25,10,.55)'; g.beginPath(); g.moveTo(w * 0.62, h * 0.32); g.lineTo(w * 0.8, h * 0.92); g.lineTo(w * 0.44, h * 0.92); g.fill();
+  const cols = ['#ff3b4e', '#ffe066', '#5fd0ff', '#7dff8a'];
+  for(let i = 0; i < 14; i++){ g.fillStyle = cols[i % 4]; g.beginPath(); g.arc(w * (0.5 + r01() * 0.26), h * (0.45 + r01() * 0.44), 3, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(150,20,30,.85)'; g.fillRect(0, 0, w * 0.16, h); g.fillRect(w * 0.84, 0, w * 0.16, h);
+  g.fillStyle = 'rgba(120,15,25,.9)'; g.fillRect(0, 0, w, h * 0.1);
+});
+const printTex = canvasTex(64, 128, (g) => {
+  g.fillStyle = 'rgba(70,90,125,.6)'; g.shadowColor = 'rgba(70,90,125,.6)'; g.shadowBlur = 6;
+  g.beginPath(); g.ellipse(32, 42, 17, 30, 0, 0, TAU); g.fill();
+  g.beginPath(); g.ellipse(32, 102, 14, 17, 0, 0, TAU); g.fill();
+});
+const glowTex = radialTexture('rgba(255,205,130,1)', 'rgba(255,160,80,0)', 128);
+const poolTex = radialTexture('rgba(255,180,100,0.55)', 'rgba(255,150,70,0)', 128);
+
+/* ground */
+{
+  const g = new THREE.PlaneGeometry(150, 150, isTouch ? 150 : 230, isTouch ? 150 : 230); g.rotateX(-Math.PI / 2); g.translate(0, 0, -25);
+  const pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color(), snowC = new THREE.Color(0.86, 0.9, 0.98), roadC = new THREE.Color(0.62, 0.68, 0.79);
+  for(let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), z = pos.getZ(i);
+    pos.setY(i, groundH(x, z));
+    const d = Math.abs(x - roadX(z)), onRoad = 1 - THREE.MathUtils.smoothstep(d, ROAD_W * 0.6, ROAD_W + 0.2);
+    const streak = 0.5 + 0.5 * Math.sin(x * 9 + Math.sin(z * 3) * 2);
+    c.copy(snowC).lerp(roadC, onRoad * (0.75 + streak * 0.25));
+    const n = (Math.sin(x * 2.1 + z * 1.7) + Math.sin(x * 5.3 - z * 4.1)) * 0.015; c.offsetHSL(0, 0, n);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  sScene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })));
+  // glints in the snow
+  const N = isTouch ? 700 : 1400, p = new Float32Array(N * 3);
+  for(let i = 0; i < N; i++){ const z = 6 - r01() * 62, x = roadX(z) + (r01() - 0.5) * 22; p.set([x, groundH(x, z) + 0.03, z], i * 3); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  var glints = new THREE.Points(gg, new THREE.PointsMaterial({ size: 0.035, map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.6, 1.7, 2) }));
+  sScene.add(glints);
+}
+
+/* someone's footprints leading to the door */
+{
+  const n = 64, im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.15, 0.3), new THREE.MeshBasicMaterial({ map: printTex, transparent: true, depthWrite: false, opacity: 0.85 }), n);
+  const d = new THREE.Object3D();
+  for(let i = 0; i < n; i++){
+    const z = -10 - i * 0.62; if(z > FRONT_Z + 0.6) {
+      const dir = Math.atan2(roadX(z - 0.5) - roadX(z + 0.5), -1), side = i % 2 ? 0.14 : -0.14;
+      const x = roadX(z) + 0.35 + side * Math.cos(dir);
+      d.position.set(x, groundH(x, z) + 0.012, z); d.rotation.set(-Math.PI / 2, 0, dir + Math.PI + (r01() - 0.5) * 0.15);
+    } else d.position.set(0, -10, 0);
+    d.updateMatrix(); im.setMatrixAt(i, d.matrix);
+  }
+  sScene.add(im);
+}
+
+/* fir trees: feathery near ones, simple far ones */
+const sFrondMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8, metalness: 0 });
+const lightStrings = [];
+function buildFirs(list){
+  const per = isTouch ? 70 : 115, total = list.reduce((a, f) => a + Math.round(per * f.h / 5), 0);
+  const fronds = new THREE.InstancedMesh(frondGeometry(), sFrondMat, total);
+  const clumps = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xc9d4e6, roughness: 1 }), Math.round(total * 0.3));
+  const cores = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 14, 1, true), new THREE.MeshStandardMaterial({ color: 0x0a2414, roughness: 1 }), list.length);
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.16, 1, 8), new THREE.MeshStandardMaterial({ color: 0x3d2716, roughness: 1 }), list.length);
+  const d = new THREE.Object3D(), fc = new THREE.Color();
+  let k = 0, ci = 0;
+  list.forEach((f, ti) => {
+    const H = f.h, rad = H * 0.34, y0 = groundH(f.x, f.z) - 0.1, n = Math.round(per * H / 5);
+    d.position.set(f.x, y0 + 0.35 + H * 0.47, f.z); d.rotation.set(0, 0, 0); d.scale.set(rad * 0.62, H * 0.92, rad * 0.62); d.updateMatrix(); cores.setMatrixAt(ti, d.matrix);
+    d.position.set(f.x, y0 + 0.4, f.z); d.scale.set(1, 0.8, 1); d.updateMatrix(); trunks.setMatrixAt(ti, d.matrix);
+    for(let i = 0; i < n; i++, k++){
+      const u = Math.pow(r01(), 0.85), y = y0 + 0.5 + u * (H - 0.45), Ry = rad * Math.pow(1 - u, 0.95) + 0.06, a = r01() * TAU;
+      const L = 0.3 + Ry * 0.8 + r01() * 0.15, tilt = THREE.MathUtils.lerp(-0.4, 0.55, u * u) + (r01() - 0.5) * 0.3;
+      const rb = Math.max(0.04, Ry - L * 0.9 * Math.cos(tilt));
+      d.position.set(f.x + Math.cos(a) * rb, y, f.z + Math.sin(a) * rb); d.rotation.set((r01() - 0.5) * 1.2, -a, tilt, 'YZX');
+      d.scale.set(L, L * (0.85 + r01() * 0.3), L * (0.8 + r01() * 0.4)); d.updateMatrix(); fronds.setMatrixAt(k, d.matrix);
+      const v = 0.6 + r01() * 0.5; fc.setRGB(v * 0.95, v, v * 0.95); fronds.setColorAt(k, fc);
+      if(ci < clumps.count && r01() < 0.16){
+        const rr = Ry * (0.55 + r01() * 0.35);
+        d.position.set(f.x + Math.cos(a) * rr, y + 0.05 + rr * 0.08, f.z + Math.sin(a) * rr); d.rotation.set(0, -a, 0);
+        d.scale.set(0.07 + Ry * 0.05, 0.05 + r01() * 0.03, 0.06 + Ry * 0.04); d.updateMatrix(); clumps.setMatrixAt(ci++, d.matrix);
+      }
+    }
+    if(f.lights){
+      for(let i = 0; i < 26; i++){
+        const u = i / 26, y = y0 + 0.6 + u * (H - 0.8), a = i * 2.4, rr = rad * (1 - u) * 0.95 + 0.08;
+        lightStrings.push(new THREE.Vector3(f.x + Math.cos(a) * rr, y, f.z + Math.sin(a) * rr));
+      }
+    }
+  });
+  clumps.count = ci;
+  [fronds, clumps, cores, trunks].forEach(m => sScene.add(m));
+}
+{
+  const near = [];
+  for(let z = 4; z > HOUSE_Z - 4; z -= 3.1 + r01() * 1.8){
+    for(const side of [-1, 1]){
+      if(r01() < 0.18) continue;
+      const d = ROAD_W + 2.4 + r01() * 5.5;
+      const x = roadX(z) + side * d;
+      if(Math.abs(x - HOUSE_X) < HW / 2 + 2.5 && Math.abs(z - HOUSE_Z) < HD / 2 + 2.5) continue;
+      near.push({ x, z: z + (r01() - 0.5) * 1.5, h: 3 + r01() * 4.2 });
+    }
+  }
+  near.push({ x: HOUSE_X + HW / 2 + 1.2, z: FRONT_Z + 1.4, h: 2.5, lights: true });
+  buildFirs(near);
+  const parts = [0, 1, 2, 3].map(i => { const g = tierGeometry(2.0 - i * 0.45, 2.2 - i * 0.25, i * 3.1 + 1, 0.4, 0.07); g.translate(0, 0.8 + i * 1.15 + (2.2 - i * 0.25) / 2, 0); return g; });
+  const N = 160, im = new THREE.InstancedMesh(mergeGeometries(parts), treeMat, N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  for(let i = 0; i < N; i++){
+    const z = 10 - r01() * 85, side = r01() < 0.5 ? -1 : 1, x = roadX(z) + side * (11 + r01() * 40), sc = 0.9 + r01() * 1.3;
+    p.set(x, groundH(x, z) - 0.3, z); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r01() * TAU); s.set(sc, sc * (0.9 + r01() * 0.5), sc);
+    im.setMatrixAt(i, m.compose(p, q, s));
+  }
+  sScene.add(im);
+}
+
+/* lamp posts along the road */
+const sLights = [];
+const ironMat = new THREE.MeshStandardMaterial({ color: 0x1c1e25, metalness: 0.6, roughness: 0.45 });
+const flameMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 0.85), toneMapped: false });
+const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1 });
+function addLantern(parent, x, y, z, s = 1){
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 0.22), flameMat); g.add(glass);
+  for(const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]){ const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.36, 0.03), ironMat); b.position.set(dx * 0.12, 0, dz * 0.12); g.add(b); }
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.18, 4), ironMat); cap.rotation.y = Math.PI / 4; cap.position.y = 0.27; g.add(cap);
+  const snowCap = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 6), whiteMat); snowCap.scale.y = 0.35; snowCap.position.y = 0.33; g.add(snowCap);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.04, 0.28), ironMat); base.position.y = -0.18; g.add(base);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffd7a0, opacity: 0.55 }));
+  glow.scale.setScalar(1.3); g.add(glow);
+  parent.add(g);
+  return g;
+}
+{
+  let i = 0;
+  for(let z = -10; z > FRONT_Z + 5; z -= 6.5, i++){
+    const side = i % 2 ? 1 : -1, x = roadX(z) + side * (ROAD_W + 0.55), y0 = groundH(x, z);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 2.7, 10), ironMat); post.position.set(x, y0 + 1.35, z); sScene.add(post);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.3, 10), ironMat); foot.position.set(x, y0 + 0.15, z); sScene.add(foot);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.015, 6, 14), ironMat); ring.rotation.x = Math.PI / 2; ring.position.set(x, y0 + 2.5, z); sScene.add(ring);
+    addLantern(sScene, x, y0 + 2.9, z, 1.05);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(x - side * 0.8, y0 + 0.04, z); sScene.add(pool);
+    if(!isTouch || i % 2 === 0){ const L = new THREE.PointLight(0xffb066, 7, 10, 1.6); L.position.set(x, y0 + 2.85, z); sScene.add(L); }
+  }
+}
+
+/* the log cabin */
+const door = { pivot: null, meshes: [], glow: null, inner: null };
+let roofBulbs = null, roofBulbPts = [], smoke = [];
+{
+  const H = new THREE.Group(); H.position.set(HOUSE_X, 0, HOUSE_Z); sScene.add(H);
+  const logMat = new THREE.MeshStandardMaterial({ map: logTex, roughness: 0.85 });
+  const darkWood = new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.8 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(HW, HH, HD), logMat); body.position.y = HH / 2; H.add(body);
+  // log ends sticking out at the corners
+  const ends = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.55, 12), new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.9 }), 4 * 8 * 2);
+  { const d = new THREE.Object3D(); let k = 0;
+    for(const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for(let r = 0; r < 8; r++){
+      const y = (r + 0.5) * HH / 8;
+      d.position.set(cx * HW / 2, y, cz * (HD / 2 + 0.12)); d.rotation.set(Math.PI / 2, 0, 0); d.updateMatrix(); ends.setMatrixAt(k++, d.matrix);
+      d.position.set(cx * (HW / 2 + 0.12), y, cz * HD / 2); d.rotation.set(0, 0, Math.PI / 2); d.updateMatrix(); ends.setMatrixAt(k++, d.matrix);
+    }
+  }
+  H.add(ends);
+  // gables
+  for(const sz of [1, -1]){
+    const sh = new THREE.Shape(); sh.moveTo(-HW / 2, 0); sh.lineTo(HW / 2, 0); sh.lineTo(0, 2.3); sh.closePath();
+    const g = new THREE.ShapeGeometry(sh), uv = g.attributes.uv, p = g.attributes.position;
+    for(let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + HW / 2) / HW, p.getY(i) / HH);
+    const m = new THREE.Mesh(g, logMat); m.position.set(0, HH, sz * (HD / 2 + 0.005)); if(sz < 0) m.rotation.y = Math.PI; H.add(m);
+  }
+  // roof with snow
+  const pitch = Math.atan2(2.3, HW / 2), slope = Math.hypot(HW / 2, 2.3) + 0.9;
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: 0.9 });
+  for(const side of [-1, 1]){
+    const g = new THREE.Group(); g.position.set(side * HW / 4, HH + 1.15, 0); g.rotation.z = -side * pitch; H.add(g);
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(slope, 0.16, HD + 1.0), roofMat); plank.position.x = side * 0.35; g.add(plank);
+    const snowL = new THREE.Mesh(new THREE.BoxGeometry(slope + 0.05, 0.2, HD + 1.1), whiteMat); snowL.position.set(side * 0.35, 0.17, 0); g.add(snowL);
+    const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, HD + 1.1, 10), whiteMat); lip.rotation.x = Math.PI / 2; lip.position.set(side * (0.35 + slope / 2), 0.12, 0); g.add(lip);
+  }
+  // icicles along the eaves
+  { const n = 2 * 22, im = new THREE.InstancedMesh(new THREE.ConeGeometry(0.04, 1, 6), new THREE.MeshStandardMaterial({ color: 0xdff3ff, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85 }), n);
+    const d = new THREE.Object3D(); let k = 0;
+    const ex = HW / 4 + (0.35 + slope / 2) * Math.cos(pitch), ey = HH + 1.15 - (0.35 + slope / 2) * Math.sin(pitch);
+    for(const side of [-1, 1]) for(let i = 0; i < 22; i++){
+      const len = 0.15 + r01() * 0.4; d.position.set(side * ex, ey - len / 2 - 0.05, -HD / 2 - 0.4 + i * (HD + 0.8) / 21); d.rotation.set(Math.PI, 0, 0); d.scale.set(1, len, 1); d.updateMatrix(); im.setMatrixAt(k++, d.matrix);
+    }
+    H.add(im);
+  }
+  // chimney + smoke
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.6, 0.75), new THREE.MeshStandardMaterial({ color: 0x6a625c, roughness: 0.95 })); chim.position.set(1.7, HH + 1.9, -1); H.add(chim);
+  const chimSnow = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.14, 0.86), whiteMat); chimSnow.position.set(1.7, HH + 3.27, -1); H.add(chimSnow);
+  const smokeMat = new THREE.SpriteMaterial({ map: dotTex, color: 0xb8c2d4, transparent: true, depthWrite: false, opacity: 0 });
+  for(let i = 0; i < 9; i++){ const s = new THREE.Sprite(smokeMat.clone()); s.userData.o = i / 9; s.position.set(1.7, HH + 3.4, -1); H.add(s); smoke.push(s); }
+  // windows
+  for(const sx of [-1, 1]){
+    const wx = sx * 2.2, wy = 1.75, wz = HD / 2;
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.95), new THREE.MeshBasicMaterial({ map: winTex, color: new THREE.Color(1.9, 1.7, 1.5), toneMapped: false }));
+    glass.position.set(wx, wy, wz + 0.03); if(sx > 0) glass.scale.x = -1; H.add(glass);
+    const bars = [[1.25, 0.1, 0, 0.52], [1.25, 0.1, 0, -0.52], [0.1, 1.15, 0.58, 0], [0.1, 1.15, -0.58, 0], [1.05, 0.05, 0, 0], [0.05, 0.95, 0, 0]];
+    for(const [w, h, dx, dy] of bars){ const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), darkWood); b.position.set(wx + dx, wy + dy, wz + 0.06); H.add(b); }
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 0.3), whiteMat); sill.position.set(wx, wy - 0.6, wz + 0.15); H.add(sill);
+    for(const s2 of [-1, 1]){ const sh = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.15, 0.06), new THREE.MeshStandardMaterial({ color: 0x1f5a35, roughness: 0.7 })); sh.position.set(wx + s2 * 0.86, wy, wz + 0.06); H.add(sh); }
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    pool.rotation.x = -Math.PI / 2; pool.position.set(wx, 0.05, wz + 1.6); H.add(pool);
+  }
+  // porch deck
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 1.4), new THREE.MeshStandardMaterial({ color: 0x5a3a24, roughness: 0.9 })); deck.position.set(0, 0.07, HD / 2 + 0.7); H.add(deck);
+  for(const sx of [-1, 1]){ const s = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 1.4), whiteMat); s.position.set(sx * 1.38, 0.16, HD / 2 + 0.7); H.add(s); }
+  const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshStandardMaterial({ color: 0x9a2232, roughness: 1 })); mat.rotation.x = -Math.PI / 2; mat.position.set(0, 0.145, HD / 2 + 0.55); H.add(mat);
+  // door: warm room behind it, frame, hinged door with a wreath
+  const DW = 1.25, DH = 2.3, dz = HD / 2;
+  door.glow = new THREE.Mesh(new THREE.PlaneGeometry(DW, DH), new THREE.MeshBasicMaterial({ map: radialTexture('rgba(255,236,190,1)', 'rgba(255,150,60,1)', 128), color: new THREE.Color(0.3, 0.25, 0.2), toneMapped: false }));
+  door.glow.position.set(0, 0.14 + DH / 2, dz + 0.02); H.add(door.glow);
+  for(const [w, h, x, y] of [[0.16, DH + 0.16, -DW / 2 - 0.08, 0.14 + DH / 2], [0.16, DH + 0.16, DW / 2 + 0.08, 0.14 + DH / 2], [DW + 0.32, 0.16, 0, 0.14 + DH + 0.08]]){
+    const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), darkWood); f.position.set(x, y, dz + 0.06); H.add(f);
+  }
+  door.pivot = new THREE.Group(); door.pivot.position.set(-DW / 2, 0.14, dz + 0.07); H.add(door.pivot);
+  const dm = new THREE.Mesh(new THREE.BoxGeometry(DW, DH, 0.08), new THREE.MeshStandardMaterial({ map: doorTex, roughness: 0.65 })); dm.position.set(DW / 2, DH / 2, 0); door.pivot.add(dm);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshStandardMaterial({ color: 0xe0b44a, metalness: 0.9, roughness: 0.25 })); knob.position.set(DW - 0.15, DH * 0.47, 0.07); door.pivot.add(knob);
+  const wreath = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.085, 10, 30), new THREE.MeshStandardMaterial({ color: 0x1d6b38, roughness: 0.85 })); wreath.position.set(DW / 2, DH * 0.72, 0.1); door.pivot.add(wreath);
+  const berryMat = new THREE.MeshStandardMaterial({ color: 0xd0202f, roughness: 0.4, emissive: 0x400008 });
+  for(let i = 0; i < 12; i++){ const a = i / 12 * TAU, b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), berryMat); b.position.set(DW / 2 + Math.cos(a) * 0.27, DH * 0.72 + Math.sin(a) * 0.27, 0.17); door.pivot.add(b); }
+  for(const s of [-1, 1]){ const bow = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 8), berryMat); bow.rotation.z = s * Math.PI / 2; bow.position.set(DW / 2 + s * 0.08, DH * 0.72 - 0.27, 0.18); door.pivot.add(bow); }
+  door.meshes = [dm, wreath, knob];
+  addLantern(H, DW / 2 + 0.55, 2.2, dz + 0.2, 0.85);
+  const porchL = new THREE.PointLight(0xffb066, 9, 9, 1.6); porchL.position.set(DW / 2 + 0.5, 2.1, dz + 0.7); H.add(porchL);
+  door.inner = new THREE.PointLight(0xffb060, 0, 16, 1.5); door.inner.position.set(0, 1.4, dz + 0.4); H.add(door.inner);
+  // fairy lights on the front roof edge
+  const ex = HW / 4 + (0.35 + slope / 2) * Math.cos(pitch), ey = HH + 1.15 - (0.35 + slope / 2) * Math.sin(pitch);
+  for(let i = 0; i <= 36; i++){
+    const u = i / 36, side = u < 0.5 ? -1 : 1, k = u < 0.5 ? u * 2 : (1 - u) * 2;
+    roofBulbPts.push(new THREE.Vector3(HOUSE_X + side * ex * (1 - k), ey + (HH + 2.45 - ey) * k - 0.05, HOUSE_Z + HD / 2 + 0.55));
+  }
+  // fence to the door
+  const fenceMat = new THREE.MeshStandardMaterial({ color: 0x4a3020, roughness: 0.95 });
+  for(const side of [-1, 1]){
+    for(let z = FRONT_Z + 2.2; z < FRONT_Z + 13; z += 1.5){
+      const x = roadX(z) + side * (ROAD_W + 1.1), y0 = groundH(x, z);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 0.1), fenceMat); post.position.set(x, y0 + 0.45, z); sScene.add(post);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.14), whiteMat); cap.position.set(x, y0 + 0.96, z); sScene.add(cap);
+      const z2 = z + 1.5, x2 = roadX(z2) + side * (ROAD_W + 1.1), len = Math.hypot(x2 - x, 1.5), ang = Math.atan2(x2 - x, 1.5);
+      for(const yy of [0.35, 0.72]){
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, len), fenceMat); rail.position.set((x + x2) / 2, y0 + yy, z + 0.75); rail.rotation.y = ang; sScene.add(rail);
+      }
+      const sn = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, len), whiteMat); sn.position.set((x + x2) / 2, y0 + 0.78, z + 0.75); sn.rotation.y = ang; sScene.add(sn);
+    }
+  }
+}
+{
+  const pts = [...roofBulbPts, ...lightStrings];
+  roofBulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), pts.length);
+  const d = new THREE.Object3D();
+  pts.forEach((p, i) => { d.position.copy(p); d.updateMatrix(); roofBulbs.setMatrixAt(i, d.matrix); });
+  roofBulbs.userData.cols = pts.map((_, i) => [[3, 0.4, 0.3], [3, 2.2, 0.5], [0.4, 1.4, 3], [0.5, 2.6, 0.7]][i % 4]);
+  roofBulbs.setColorAt(0, new THREE.Color());
+  sScene.add(roofBulbs);
+}
+
+/* falling snow around the walker */
+const S_SNOW = reduceMotion ? 500 : (isTouch ? 1300 : 2200);
+const sSnowPos = new Float32Array(S_SNOW * 3), sSnowV = new Float32Array(S_SNOW);
+for(let i = 0; i < S_SNOW; i++){ sSnowPos.set([(r01() - 0.5) * 36, r01() * 14, -16 - r01() * 40 + 8], i * 3); sSnowV[i] = 0.5 + r01() * 0.9; }
+const sSnowGeo = new THREE.BufferGeometry(); sSnowGeo.setAttribute('position', new THREE.BufferAttribute(sSnowPos, 3));
+sScene.add(new THREE.Points(sSnowGeo, new THREE.PointsMaterial({ size: 0.07, map: dotTex, transparent: true, opacity: 0.95, depthWrite: false, color: 0xffffff })));
+
+/* little sound effects: snow crunch, knocking, the door creak */
+let sfx = null;
+function sfxCtx(){ if(!sfx){ try { sfx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if(sfx && sfx.state === 'suspended') sfx.resume(); return sfx; }
+function noiseBuf(ctx, dur){ const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function crunch(){
+  const ctx = sfxCtx(); if(!ctx) return; const t = ctx.currentTime;
+  const src = ctx.createBufferSource(); src.buffer = noiseBuf(ctx, 0.22);
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 900; bp.Q.value = 0.8;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.02);
+  for(let k = 1; k < 6; k++) g.gain.setValueAtTime(0.05 + Math.random() * 0.1, t + 0.02 + k * 0.025);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+  src.connect(bp).connect(g).connect(ctx.destination); src.start(t); src.stop(t + 0.23);
+}
+function knockSound(){
+  const ctx = sfxCtx(); if(!ctx) return; const t = ctx.currentTime;
+  const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  const n = ctx.createBufferSource(); n.buffer = noiseBuf(ctx, 0.05); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+  const gn = ctx.createGain(); gn.gain.setValueAtTime(0.25, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+  o.connect(g).connect(ctx.destination); n.connect(lp).connect(gn).connect(ctx.destination); o.start(t); o.stop(t + 0.18); n.start(t);
+}
+function creak(){
+  const ctx = sfxCtx(); if(!ctx) return; const t = ctx.currentTime;
+  const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.linearRampToValueAtTime(70, t + 1.1);
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 6; bp.frequency.setValueAtTime(700, t); bp.frequency.linearRampToValueAtTime(380, t + 1.1);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.15); g.gain.linearRampToValueAtTime(0.035, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 1.2);
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 23; const lg = ctx.createGain(); lg.gain.value = 0.02; lfo.connect(lg).connect(g.gain);
+  o.connect(bp).connect(g).connect(ctx.destination); o.start(t); lfo.start(t); o.stop(t + 1.25); lfo.stop(t + 1.25);
+}
+
+/* walking */
+const WALK_Z0 = -9, WALK_Z1 = FRONT_Z + 6.8, STEP = 0.74, EYE = 1.62;
+const WALK_DUR = reduceMotion ? 2.5 : 12;
+const camP = new THREE.Vector3(), lookP = new THREE.Vector3(), doorP = new THREE.Vector3(HOUSE_X, 1.75, FRONT_Z);
+function walkPose(z, out){ const x = roadX(z) + 0.1; return out.set(x, groundH(x, z) + EYE, z); }
+function easeWalk(s){ return s < 0.5 ? 2 * s * s * (1.5 - s) : 1 - 2 * (1 - s) * (1 - s) * (1.5 - (1 - s)); }
+function updateStory(dt, t){
+  let z = WALK_Z0, speed = 0, sway = 0;
+  if(story.phase === 'walking'){
+    story.walkT = Math.min(1, story.walkT + dt / WALK_DUR);
+    const e = easeWalk(story.walkT), e2 = easeWalk(Math.min(1, story.walkT + 0.01));
+    z = THREE.MathUtils.lerp(WALK_Z0, WALK_Z1, e);
+    speed = Math.min(1, (e2 - e) / 0.01 / 1.2);
+    if(story.walkT >= 1) arriveAtDoor();
+  } else if(story.phase !== 'idle') z = WALK_Z1;
+  if(story.phase === 'enter'){
+    story.enterT = Math.min(1, story.enterT + dt / 3.4);
+    const e = story.enterT * story.enterT * (3 - 2 * story.enterT);
+    z = THREE.MathUtils.lerp(WALK_Z1, FRONT_Z - 0.6, e); speed = Math.sin(story.enterT * Math.PI);
+  }
+  walkPose(z, camP);
+  const dist = Math.abs(z - WALK_Z0), ph = dist / STEP;
+  const amp = speed;
+  camP.y += Math.cos(ph * TAU) * 0.04 * amp - 0.02 * amp;
+  camP.x += Math.sin(ph * Math.PI) * 0.03 * amp;
+  if(story.phase === 'idle' || story.phase === 'door') camP.y += Math.sin(t * 1.3) * 0.01;
+  if((story.phase === 'walking' || story.phase === 'enter') && Math.floor(ph + 0.5) !== story.lastStep && amp > 0.25){ story.lastStep = Math.floor(ph + 0.5); crunch(); }
+  // where you look: down the road, then at the door
+  const ahead = z - 8;
+  lookP.set(roadX(ahead), groundH(roadX(ahead), ahead) + 1.45, ahead);
+  if(story.phase === 'idle') lookP.x += Math.sin(t * 0.3) * 0.5;
+  const toDoor = story.phase === 'walking' ? THREE.MathUtils.smoothstep(story.walkT, 0.55, 0.95) : (story.phase === 'idle' ? 0 : 1);
+  lookP.lerp(doorP, toDoor);
+  if(story.knockT >= 0){ story.knockT += dt; const k = Math.max(0, 1 - story.knockT * 2.2); camP.x += Math.sin(t * 70) * 0.004 * k; }
+  sCam.position.copy(camP); sCam.lookAt(lookP);
+  sCam.rotation.z += Math.sin(ph * Math.PI) * 0.006 * amp;
+
+  // door
+  if(story.phase === 'opening' || story.phase === 'enter'){
+    story.doorT = Math.min(1, story.doorT + dt / 1.7);
+    const e = 1 - Math.pow(1 - story.doorT, 3);
+    door.pivot.rotation.y = -1.75 * e;
+    door.inner.intensity = 20 * e;
+    door.glow.material.color.setRGB(0.3 + 1.9 * e, 0.25 + 1.6 * e, 0.2 + 1.15 * e);
+    if(story.phase === 'opening' && story.doorT > 0.75){ story.phase = 'enter'; story.enterT = 0; setTimeout(flashIntoHouse, reduceMotion ? 300 : 2300); }
+  } else if(story.knockT >= 0 && story.knockT < 1.2){
+    door.pivot.rotation.y = Math.sin(story.knockT * 60) * 0.006 * Math.max(0, 1 - story.knockT);
+  }
+
+  // snow follows the walker
+  const p = sSnowGeo.attributes.position.array;
+  for(let i = 0; i < S_SNOW; i++){
+    p[i * 3 + 1] -= sSnowV[i] * dt; p[i * 3] += Math.sin(t * 0.7 + i) * 0.2 * dt;
+    if(p[i * 3 + 1] < groundH(p[i * 3], p[i * 3 + 2]) - 0.1) p[i * 3 + 1] += 14;
+    if(p[i * 3 + 2] > camP.z + 6) p[i * 3 + 2] -= 40; else if(p[i * 3 + 2] < camP.z - 34) p[i * 3 + 2] += 40;
+    if(p[i * 3] > camP.x + 18) p[i * 3] -= 36; else if(p[i * 3] < camP.x - 18) p[i * 3] += 36;
+  }
+  sSnowGeo.attributes.position.needsUpdate = true;
+  glints.material.opacity = 0.55 + Math.sin(t * 3.1) * 0.3;
+
+  // twinkling roof lights, chimney smoke
+  const cols = roofBulbs.userData.cols;
+  for(let i = 0; i < roofBulbs.count; i++){ const c = cols[i], k = 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(t * 2.2 + i * 1.7)), 2); tmpC.setRGB(c[0] * k, c[1] * k, c[2] * k); roofBulbs.setColorAt(i, tmpC); }
+  roofBulbs.instanceColor.needsUpdate = true;
+  for(const s of smoke){
+    const u = (t * 0.12 + s.userData.o) % 1;
+    s.position.set(1.7 + u * 1.4 + Math.sin(u * 6 + s.userData.o * 9) * 0.2, HH + 3.4 + u * 4.5, -1 - u * 0.6);
+    s.scale.setScalar(0.5 + u * 2.6); s.material.opacity = Math.sin(u * Math.PI) * 0.28;
+  }
+}
+addEventListener('resize', () => { sCam.aspect = innerWidth / innerHeight; sCam.fov = innerWidth < innerHeight ? 62 : 50; sCam.updateProjectionMatrix(); });
+
+renderPass.scene = sScene; renderPass.camera = sCam;
+
 /* ---------------- Loop ---------------- */
 const clock = new THREE.Clock();
 const tmpC = new THREE.Color();
 let flyT = -1, nameShown = false; const flyFrom = new THREE.Vector3(), flyTo = new THREE.Vector3();
 function frame(){
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  if(story.active){ updateStory(dt, t); composer.render(); requestAnimationFrame(frame); return; }
 
   if(flyT >= 0){
     flyT = Math.min(1, flyT + dt / 3.2);
@@ -1808,6 +2208,7 @@ sizeIntroSnow(); addEventListener('resize', sizeIntroSnow);
 let snowBoost = 1;
 (function snowLoop(){
   if($('#intro').classList.contains('gone')){ isx.clearRect(0, 0, innerWidth, innerHeight); return; }
+  if(story.active){ requestAnimationFrame(snowLoop); return; }
   isx.clearRect(0, 0, innerWidth, innerHeight);
   isx.fillStyle = '#fff';
   for(const f of flakes){
@@ -1822,33 +2223,49 @@ function swapStage(from, to, after){
   from.classList.add('leaving');
   setTimeout(() => { from.hidden = true; from.classList.remove('leaving'); to.hidden = false; to.classList.add('coming'); $('#intro').scrollTop = 0; setTimeout(() => to.classList.remove('coming'), 900); if(after) after(); }, reduceMotion ? 50 : 650);
 }
-let walked = false;
-$('#walkBtn').onclick = () => {
-  if(walked) return; walked = true;
+function startWalk(){
+  if(story.phase !== 'idle') return;
   if(!Music.started) Music.start();
-  $('#walkBtn').disabled = true;
-  $('#road').classList.add('walking'); snowBoost = 1.8;
-  setTimeout(() => { snowBoost = 1; setDot(1); swapStage($('#s1'), $('#s2')); }, reduceMotion ? 100 : 2500);
-};
-let knocked = false;
-function knockDoor(){
-  if(knocked) return; knocked = true;
-  if(!Music.started) Music.start();
-  $('#knockBtn').disabled = true;
-  const door = $('#door');
-  door.classList.add('knock'); Audio.chime();
-  setTimeout(() => { Audio.chime(); }, 500);
-  setTimeout(() => {
-    door.classList.remove('knock'); $('#house').classList.add('open'); Audio.cascade();
-    setTimeout(() => {
-      $('#flood').classList.add('on');
-      setTimeout(() => { setDot(2); $('#s2').hidden = true; $('#gate').hidden = false; $('#gate').classList.add('coming'); }, 700);
-      setTimeout(() => $('#flood').classList.remove('on'), 1700);
-    }, reduceMotion ? 100 : 1000);
-  }, reduceMotion ? 100 : 1100);
+  sfxCtx(); hideTap();
+  story.phase = 'walking'; story.walkT = 0;
+  $('#s1').classList.add('walking');
+  setTimeout(() => { const c = $('#walkCaption'); c.classList.add('show'); setTimeout(() => c.classList.remove('show'), 3600); }, reduceMotion ? 0 : 4200);
 }
-$('#door').onclick = knockDoor;
+function arriveAtDoor(){
+  story.phase = 'door'; setDot(1);
+  $('#s1').hidden = true; $('#s2').hidden = false; $('#s2').classList.add('coming');
+}
+function knockDoor(){
+  if(story.phase !== 'door') return;
+  story.phase = 'knocking'; sfxCtx();
+  $('#s2').classList.add('walking');
+  story.knockT = 0; knockSound(); setTimeout(knockSound, 240);
+  setTimeout(() => { story.knockT = 0; knockSound(); }, 850); setTimeout(knockSound, 1090);
+  setTimeout(() => { story.phase = 'opening'; story.doorT = 0; creak(); Audio.chime(); }, 1800);
+}
+function flashIntoHouse(){
+  $('#flood').classList.add('on');
+  setTimeout(() => {
+    story.active = false; renderPass.scene = scene; renderPass.camera = camera;
+    $('#intro').classList.remove('story');
+    $('#s2').hidden = true; setDot(2);
+    $('#gate').hidden = false; $('#gate').classList.add('coming');
+  }, 800);
+  setTimeout(() => $('#flood').classList.remove('on'), 1700);
+}
+function hideTap(){ $('#tapStart').classList.add('gone'); }
+$('#tapStart').addEventListener('click', () => { if(!Music.started) Music.start(); sfxCtx(); hideTap(); });
+document.addEventListener('hymnplaying', hideTap);
+$('#walkBtn').onclick = startWalk;
 $('#knockBtn').onclick = knockDoor;
+{
+  const ray = new THREE.Raycaster();
+  $('#s2').addEventListener('click', e => {
+    if(e.target.closest('button')) return;
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), sCam);
+    if(ray.intersectObjects(door.meshes, false).length) knockDoor();
+  });
+}
 
 /* ---------- Ornament garland ---------- */
 function layoutGarland(){
@@ -1943,6 +2360,7 @@ async function boot(){
   const gate = $('#gateGift');
   gate.disabled = false; gate.onclick = openGate;
   $('#gateHint').textContent = 'اضغطي على الهدية عشان تفتحيها 🎁';
+  requestAnimationFrame(frame);
   const fontLoads = Promise.all([
     document.fonts.load('700 40px "Aref Ruqaa"', 'من ماركو'),
     document.fonts.load('800 30px "Cairo"', '١٢٣'),
@@ -1951,7 +2369,6 @@ async function boot(){
   buildGifts();
   buildGrid();
   updateProgress();
-  requestAnimationFrame(frame);
   const btn = $('#enterBtn');
   btn.disabled = false; btn.textContent = 'ادخلي الشجرة 🎄';
   btn.onclick = () => {
