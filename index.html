@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شجرة دكتور مادونا 🎄</title>
+<meta name="claude:search" content="A 3D Christmas tree page in Arabic with 100 wrapped gifts hanging on it. Tap a gift to unwrap it and read a personal wish and an encouraging Bible verse. Snowfall, twinkling lights, a glowing star and music-box carols set a festive night scene, with a progress counter and a finale after all gifts are opened.">
+<meta name="description" content="١٠٠ هدية على شجرة الكريسماس… في كل هدية أمنية وآية من الإنجيل — من ماركو">
+<meta name="theme-color" content="#07111f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#f5c95b; --gold-2:#e0a93a; --cream:#fff7e8; --night:#07111f;
+    --red:#c8283a; --wine:#a0263a; --green:#1f6b47; --ink:#2a1a12;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--night);color:var(--cream);
+    font-family:'Cairo',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit;cursor:pointer}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+
+  /* ---------- Intro ---------- */
+  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+    background:radial-gradient(ellipse at 50% 35%,rgba(28,58,108,.55),rgba(4,9,20,.94) 72%);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);transition:opacity 1.4s ease,visibility 1.4s}
+  #intro.gone{opacity:0;visibility:hidden}
+  .intro-inner{text-align:center;padding:2rem 1.4rem;max-width:640px}
+  .intro-star{font-size:3.2rem;color:var(--gold);line-height:1;text-shadow:0 0 26px rgba(245,201,91,.95);animation:pulse 2.4s ease-in-out infinite}
+  .eyebrow{margin-top:.6rem;font-size:1.05rem;color:#ffd9a0;font-weight:700}
+  #intro h1{font-family:'Aref Ruqaa',serif;font-weight:700;font-size:clamp(2.7rem,10vw,5.4rem);color:var(--gold);line-height:1.3;
+    text-shadow:0 3px 0 #7a5410,0 0 46px rgba(245,201,91,.35)}
+  .lead{font-size:clamp(1rem,3.8vw,1.25rem);line-height:1.95;color:#eadfc8;margin:.6rem auto 0;max-width:30em}
+  .signature{font-family:'Aref Ruqaa',serif;font-size:1.8rem;color:#ffcf8a;margin-top:.5rem}
+  .btn-primary{margin-top:1.5rem;padding:.95rem 2.6rem;font-size:1.25rem;font-weight:800;color:#3a1d05;
+    background:linear-gradient(180deg,#ffe6a3,#f0b545);border:0;border-radius:999px;
+    box-shadow:0 12px 34px rgba(240,181,69,.38),inset 0 -3px 0 rgba(0,0,0,.15);transition:transform .25s,opacity .3s}
+  .btn-primary:hover:not(:disabled){transform:translateY(-2px) scale(1.04)}
+  .btn-primary:disabled{opacity:.65;cursor:wait}
+  .tiny{margin-top:.9rem;font-size:.85rem;color:#a9b4c8}
+
+  /* ---------- HUD ---------- */
+  .hud{opacity:0;transition:opacity 1.2s ease .6s}
+  body.entered .hud{opacity:1}
+  #hud-top{position:fixed;top:0;inset-inline:0;z-index:20;display:flex;justify-content:space-between;align-items:flex-start;
+    gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(4,9,20,.55),transparent)}
+  .brand-title{display:block;font-family:'Aref Ruqaa',serif;font-weight:700;font-size:1.8rem;color:var(--gold);line-height:1.2;text-shadow:0 0 18px rgba(245,201,91,.4)}
+  .brand-sub{display:block;font-size:.9rem;color:#d7c8a6}
+  .chip{pointer-events:auto;background:rgba(10,22,40,.62);border:1px solid rgba(245,201,91,.35);border-radius:999px;
+    padding:.45rem 1rem;font-size:.92rem;font-weight:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+  #hint{position:fixed;top:calc(86px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:15;font-size:.92rem;
+    background:rgba(10,22,40,.6);padding:.45rem 1.1rem;border-radius:999px;pointer-events:none;white-space:nowrap;
+    border:1px solid rgba(255,255,255,.08);transition:opacity 1s}
+  #hint.fade{opacity:0}
+  #hud-bottom{position:fixed;bottom:0;inset-inline:0;z-index:20;display:flex;gap:14px;align-items:center;justify-content:space-between;
+    padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(4,9,20,.8),transparent)}
+  .progress{flex:1;max-width:360px}
+  .progress-label{font-size:.95rem;font-weight:600}
+  .progress-label b{color:var(--gold);font-size:1.1rem}
+  .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a5b,#f5c95b);border-radius:inherit;transition:width .8s cubic-bezier(.2,.9,.3,1)}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  .controls button{background:rgba(12,26,48,.72);color:var(--cream);border:1px solid rgba(245,201,91,.32);border-radius:14px;
+    padding:.55rem .95rem;font-size:.95rem;font-weight:700;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-height:46px;
+    display:inline-flex;align-items:center;gap:.4rem;transition:background .2s,transform .2s}
+  .controls button:hover{background:rgba(30,52,88,.85);transform:translateY(-1px)}
+  .controls button.off{opacity:.45}
+  #tooltip{position:fixed;z-index:30;pointer-events:none;background:rgba(255,247,232,.96);color:#6a1a26;font-weight:800;
+    padding:.3rem .75rem;border-radius:10px;font-size:.9rem;transform:translate(-50%,-150%);opacity:0;transition:opacity .15s;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:40;max-width:min(520px,90vw);text-align:center;
+    font-family:'Amiri',serif;font-size:clamp(1.15rem,4vw,1.5rem);line-height:1.9;color:#fff4d6;padding:1rem 1.4rem;border-radius:18px;
+    background:rgba(10,22,40,.78);border:1px solid rgba(245,201,91,.45);box-shadow:0 0 40px rgba(245,201,91,.25);
+    opacity:0;pointer-events:none;transition:opacity .6s,transform .6s}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast small{display:block;font-family:'Cairo';font-size:.85rem;color:var(--gold)}
+
+  /* ---------- Modals ---------- */
+  .modal{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px}
+  .modal[hidden]{display:none}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(3,8,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .4s}
+  .gift-card{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;
+    background:linear-gradient(180deg,#fffaf0,#f6e8cd);color:var(--ink);border-radius:26px;padding:30px 26px 20px;min-height:430px;
+    box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(245,201,91,.7) inset;animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+  .gift-card::before{content:'';position:absolute;inset:10px;border:1.5px dashed rgba(200,40,58,.25);border-radius:18px;pointer-events:none}
+  .gift-card .corner{position:absolute;font-size:1.4rem;opacity:.85;pointer-events:none}
+  .gift-card .corner.c1{bottom:14px;right:18px}.gift-card .corner.c2{bottom:14px;left:18px}
+  .close{position:absolute;top:14px;left:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.06);font-size:1.1rem;color:#6b3a2a;z-index:3}
+  .close:hover{background:rgba(0,0,0,.12)}
+  .box-stage{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .45s .35s}
+  .box3d{position:relative;width:160px;height:150px}
+  .box3d .body{position:absolute;bottom:0;left:12px;right:12px;height:104px;background:var(--box,#c8283a);border-radius:10px;
+    box-shadow:inset 0 -12px 0 rgba(0,0,0,.16),0 18px 30px rgba(0,0,0,.18)}
+  .box3d .body::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:24px;transform:translateX(-50%);background:var(--rib,#f5c95b)}
+  .box3d .lid{position:absolute;top:16px;left:0;right:0;height:34px;background:var(--box,#c8283a);filter:brightness(1.12);border-radius:10px;
+    box-shadow:0 5px 0 rgba(0,0,0,.14);transition:transform .8s cubic-bezier(.3,1.5,.5,1),opacity .8s;z-index:2}
+  .box3d .lid::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:26px;transform:translateX(-50%);background:var(--rib,#f5c95b)}
+  .box3d .bow{position:absolute;top:-18px;left:50%;width:0;height:0}
+  .box3d .bow::before,.box3d .bow::after{content:'';position:absolute;top:0;width:38px;height:26px;border:7px solid var(--rib,#f5c95b);border-radius:50% 50% 50% 50%}
+  .box3d .bow::before{right:0;transform:rotate(-22deg)}
+  .box3d .bow::after{left:0;transform:rotate(22deg)}
+  .box3d .tag{position:absolute;bottom:26px;left:50%;transform:translateX(-50%) rotate(-4deg);background:#fffaf0;color:var(--wine);
+    font-family:'Aref Ruqaa',serif;font-size:1.05rem;padding:.05rem .6rem;border-radius:6px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);z-index:1}
+  .modal.opening .box3d{animation:shake .95s ease-in-out}
+  .modal.revealed .box3d .lid{transform:translateY(-150px) rotate(-32deg);opacity:0}
+  .modal.revealed .box-stage{opacity:0}
+  .gift-content{opacity:0;transform:translateY(18px);transition:opacity .6s .3s,transform .6s .3s}
+  .modal.revealed .gift-content{opacity:1;transform:none}
+  .gift-num{font-size:.92rem;font-weight:700;color:var(--wine);background:rgba(200,40,58,.08);display:inline-block;padding:.25rem .85rem;border-radius:99px}
+  .gift-wish{font-size:clamp(1.15rem,4.2vw,1.45rem);font-weight:700;line-height:1.85;margin:14px 0 16px;color:#2a1a12}
+  .gift-verse{font-family:'Amiri',serif;font-size:clamp(1.12rem,4vw,1.36rem);line-height:2.05;background:#fff;border-radius:16px;padding:16px 18px;
+    border-inline-start:4px solid var(--gold-2);color:#3b2a1a;box-shadow:0 6px 20px rgba(120,80,20,.08)}
+  .gift-verse cite{display:block;font-style:normal;font-family:'Cairo',sans-serif;font-size:.88rem;color:var(--wine);margin-top:4px;font-weight:700}
+  .gift-from{font-family:'Aref Ruqaa',serif;font-size:1.8rem;color:var(--wine);text-align:left;margin-top:10px;line-height:1.4}
+  .gift-nav{display:flex;gap:8px;margin-top:14px;opacity:0;transition:opacity .5s .55s}
+  .modal.revealed .gift-nav{opacity:1}
+  .gift-nav button{flex:1;padding:.6rem;border-radius:14px;border:1px solid rgba(160,38,58,.25);background:#fff;color:#7a1f2e;font-weight:700;font-size:.95rem;min-height:46px;transition:background .2s}
+  .gift-nav button:hover{background:#fff3e6}
+  .gift-nav button.icon{flex:0 0 52px;font-size:1.15rem}
+
+  .sheet{position:relative;width:min(760px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:rgba(10,22,42,.94);
+    border:1px solid rgba(245,201,91,.32);border-radius:24px;padding:24px 22px;color:var(--cream);animation:pop .45s cubic-bezier(.2,1.3,.4,1)}
+  .sheet h2{font-family:'Aref Ruqaa',serif;font-size:2rem;color:var(--gold);line-height:1.3}
+  .sheet p.sub{color:#b8c2d4;font-size:.95rem;margin-top:2px}
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:18px 0}
+  #grid button{aspect-ratio:1;border-radius:12px;border:0;font-weight:800;font-size:1.02rem;color:#fff;position:relative;
+    background:linear-gradient(90deg,transparent 43%,var(--r) 43%,var(--r) 57%,transparent 57%),linear-gradient(0deg,transparent 43%,var(--r) 43%,var(--r) 57%,transparent 57%),var(--c);
+    box-shadow:inset 0 -4px 0 rgba(0,0,0,.22);text-shadow:0 1px 3px rgba(0,0,0,.6);transition:transform .15s}
+  #grid button:hover{transform:scale(1.08)}
+  #grid button.opened{filter:saturate(.45) brightness(.8)}
+  #grid button.opened::after{content:'✓';position:absolute;top:1px;left:5px;font-size:.75rem;color:#bff5c9}
+  .sheet-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+  .sheet-actions button{background:transparent;color:#d7c8a6;border:1px solid rgba(215,200,166,.3);border-radius:12px;padding:.55rem 1rem;font-weight:600;min-height:44px}
+  .sheet-actions button.gold{background:linear-gradient(180deg,#ffe6a3,#f0b545);color:#3a1d05;border:0;font-weight:800}
+  .sheet .close{background:rgba(255,255,255,.08);color:var(--cream)}
+
+  .finale-card{text-align:center}
+  .finale-card h2{font-family:'Aref Ruqaa',serif;font-size:clamp(2rem,7vw,2.8rem);color:var(--wine);line-height:1.3}
+  .finale-card .letter{font-size:clamp(1.05rem,3.8vw,1.25rem);line-height:2;margin:14px 0;color:#2a1a12;font-weight:600}
+
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.15);opacity:1}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes pop{from{opacity:0;transform:scale(.86) translateY(20px)}}
+  @keyframes shake{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg) scale(1.02)}20%{transform:rotate(7deg)}30%{transform:rotate(-7deg) scale(1.04)}
+    40%{transform:rotate(6deg)}50%{transform:rotate(-5deg) scale(1.06)}60%{transform:rotate(4deg)}70%{transform:rotate(-3deg) scale(1.08)}85%{transform:rotate(0) scale(1.12)}}
+
+  @media (max-width:640px){
+    .controls button span{display:none}
+    .controls button{padding:.55rem .8rem;font-size:1.15rem}
+    #hud-bottom{flex-direction:column;align-items:stretch;gap:10px}
+    .progress{max-width:none}
+    .controls{justify-content:center}
+    .brand-title{font-size:1.35rem}
+    .brand-sub{font-size:.8rem}
+    .chip{font-size:.78rem;padding:.4rem .75rem}
+    #hint{font-size:.8rem;top:calc(74px + env(safe-area-inset-top))}
+    .gift-card{padding:30px 18px 16px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.2s!important}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="شجرة الكريسماس ثلاثية الأبعاد وعليها ١٠٠ هدية"></canvas>
+<canvas id="fx"></canvas>
+
+<section id="intro">
+  <div class="intro-inner">
+    <div class="intro-star">✦</div>
+    <p class="eyebrow">عيد ميلاد مجيد 🎄</p>
+    <h1>شجرة دكتور مادونا</h1>
+    <p class="lead">١٠٠ هدية متعلّقة على الشجرة… في كل هدية أمنية من القلب وآية من الإنجيل تشجّعك وتفرّح قلبك.</p>
+    <p class="signature">من ماركو 🎁</p>
+    <button id="enterBtn" class="btn-primary" disabled>بنجهّز الشجرة…</button>
+    <p class="tiny">🎵 الموسيقى هتشتغل أول ما تدخلي</p>
+  </div>
+</section>
+
+<header id="hud-top" class="hud">
+  <div class="brand"><span class="brand-title">شجرة دكتور مادونا</span><span class="brand-sub">١٠٠ هدية من ماركو 🎁</span></div>
+  <div id="countdown" class="chip"></div>
+</header>
+<div id="hint" class="hud">اسحبي عشان تلفّي الشجرة • اضغطي على أي هدية 🎁</div>
+<footer id="hud-bottom" class="hud">
+  <div class="progress">
+    <div class="progress-label">فتحتي <b id="openedCount">٠</b> من ١٠٠ هدية</div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  <div class="controls">
+    <button id="btnRandom" title="افتحي هدية عشوائية">🎲 <span>هدية عشوائية</span></button>
+    <button id="btnList" title="كل الهدايا">🎁 <span>كل الهدايا</span></button>
+    <button id="btnMusic" title="الموسيقى" aria-pressed="true">🎵 <span>الموسيقى</span></button>
+    <button id="btnSnow" title="التلج" aria-pressed="true">❄️ <span>التلج</span></button>
+  </div>
+</footer>
+<div id="tooltip"></div>
+<div id="toast"></div>
+
+<!-- Gift modal -->
+<div id="giftModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <article class="gift-card" role="dialog" aria-modal="true" aria-labelledby="giftNum">
+    <span class="corner c1">🎄</span><span class="corner c2">✨</span>
+    <button class="close" data-close aria-label="إغلاق">✕</button>
+    <div class="box-stage" aria-hidden="true">
+      <div class="box3d"><div class="lid"><div class="bow"></div></div><div class="body"></div><div class="tag">من ماركو</div></div>
+    </div>
+    <div class="gift-content">
+      <div class="gift-num" id="giftNum"></div>
+      <p class="gift-wish" id="giftWish"></p>
+      <blockquote class="gift-verse"><span id="giftVerse"></span><cite id="giftRef"></cite></blockquote>
+      <div class="gift-from">من ماركو 🎁</div>
+    </div>
+    <nav class="gift-nav">
+      <button data-act="prev">→ السابقة</button>
+      <button data-act="random" class="icon" title="هدية عشوائية">🎲</button>
+      <button data-act="copy" class="icon" title="نسخ الرسالة">📋</button>
+      <button data-act="next">التالية ←</button>
+    </nav>
+  </article>
+</div>
+
+<!-- List -->
+<div id="listModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="كل الهدايا">
+    <button class="close" data-close aria-label="إغلاق">✕</button>
+    <h2>كل الهدايا 🎁</h2>
+    <p class="sub">اختاري أي رقم… الهدايا اللي فتحتيها عليها علامة ✓</p>
+    <div id="grid"></div>
+    <div class="sheet-actions">
+      <button id="btnFinale" class="gold" hidden>💌 الرسالة الأخيرة</button>
+      <button id="btnReset">↺ ابدئي من الأول</button>
+    </div>
+  </div>
+</div>
+
+<!-- Finale -->
+<div id="finaleModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <article class="gift-card finale-card revealed" role="dialog" aria-modal="true">
+    <span class="corner c1">🎄</span><span class="corner c2">✨</span>
+    <button class="close" data-close aria-label="إغلاق">✕</button>
+    <h2>فتحتي الـ١٠٠ هدية! 🎉</h2>
+    <p class="letter">
+      يا دكتور مادونا… كل هدية من دول كانت دعوة صغيرة من قلبي ليكي.<br>
+      ربنا يملا سنتك الجديدة فرح وسلام ونجاح، ويبارك تعب إيديكي، ويحفظك ويحفظ كل اللي بتحبيهم،
+      ويخلّي كل يوم في حياتك ميلاد جديد للفرح.<br>
+      كل سنة وانتي طيبة، وعيد ميلاد مجيد 🎄✨
+    </p>
+    <blockquote class="gift-verse">كللت السنة بجودك، وآثارك تقطر دسمًا.<cite>(مزمور 65: 11)</cite></blockquote>
+    <div class="gift-from" style="text-align:center">ماركو 🎁</div>
+  </article>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* =====================================================================
+   ١٠٠ أمنية + آية (ترجمة فاندايك)
+   ===================================================================== */
+const GIFTS = [
+  {w:"أتمنالك سنة جديدة مليانة سلام وفرح، وكل خطة في قلبك ربنا يكمّلها على خير.", v:"لأني عرفت الأفكار التي أنا مفتكر بها عنكم، يقول الرب، أفكار سلام لا شر، لأعطيكم آخرة ورجاء.", r:"إرميا 29: 11"},
+  {w:"ربنا يقوّيكي في كل يوم شغل طويل، وتفضلي دايمًا أقوى من أي تعب.", v:"أستطيع كل شيء في المسيح الذي يقويني.", r:"فيلبي 4: 13"},
+  {w:"عمرك ما تحتاجي حاجة، وربنا يرعاكي زي ما بيرعى أغلى ما عنده.", v:"الرب راعيّ فلا يعوزني شيء.", r:"مزمور 23: 1"},
+  {w:"متخافيش من أي حاجة جاية… إيده ماسكة إيدك.", v:"لا تخف لأني معك. لا تتلفت لأني إلهك. قد أيدتك وأعنتك وعضدتك بيمين بري.", r:"إشعياء 41: 10"},
+  {w:"أتمنالك شجاعة في كل قرار، وثقة إن ربنا ماشي معاكي في كل مكان.", v:"أما أمرتك؟ تشدد وتشجع! لا ترهب ولا ترتعب لأن الرب إلهك معك حيثما تذهب.", r:"يشوع 1: 9"},
+  {w:"حتى الأيام الصعبة، ربنا بيحوّلها لخير ليكي.", v:"ونحن نعلم أن كل الأشياء تعمل معًا للخير للذين يحبون الله، الذين هم مدعوون حسب قصده.", r:"رومية 8: 28"},
+  {w:"أتمنالك طريق واضح وقلب مطمّن في كل اختيار.", v:"توكل على الرب بكل قلبك، وعلى فهمك لا تعتمد. في كل طرقك اعرفه، وهو يقوّم سبلك.", r:"أمثال 3: 5-6"},
+  {w:"لما تتعبي، افتكري إن في حضن دايمًا مستنيكي عشان يريّحك.", v:"تعالوا إليّ يا جميع المتعبين والثقيلي الأحمال، وأنا أريحكم.", r:"متى 11: 28"},
+  {w:"سلام يملا قلبك، ميقدرش العالم يديه ولا ياخده.", v:"سلامًا أترك لكم. سلامي أعطيكم. ليس كما يعطي العالم أعطيكم أنا. لا تضطرب قلوبكم ولا ترهب.", r:"يوحنا 14: 27"},
+  {w:"قوة جديدة كل صباح، وأجنحة تطيري بيها فوق أي تعب.", v:"وأما منتظرو الرب فيجددون قوة. يرفعون أجنحة كالنسور. يركضون ولا يتعبون. يمشون ولا يعيون.", r:"إشعياء 40: 31"},
+  {w:"ربنا يكون ملجأك وقوتك وسندك في كل ضيقة.", v:"الله لنا ملجأ وقوة. عونًا في الضيقات وُجد شديدًا.", r:"مزمور 46: 1"},
+  {w:"أبشّرك بفرح عظيم… الميلاد ده يجيب لقلبك فرح جديد.", v:"لا تخافوا! فها أنا أبشركم بفرح عظيم يكون لجميع الشعب: أنه وُلد لكم اليوم في مدينة داود مخلّص هو المسيح الرب.", r:"لوقا 2: 10-11"},
+  {w:"كل سنة وانتي طيبة، وسلام الميلاد يملا بيتك وقلبك.", v:"المجد لله في الأعالي، وعلى الأرض السلام، وبالناس المسرة.", r:"لوقا 2: 14"},
+  {w:"رئيس السلام يملك على أيامك كلها.", v:"لأنه يولد لنا ولد ونُعطى ابنًا، وتكون الرياسة على كتفه، ويُدعى اسمه عجيبًا، مشيرًا، إلهًا قديرًا، أبًا أبديًا، رئيس السلام.", r:"إشعياء 9: 6"},
+  {w:"افتكري دايمًا إنك محبوبة جدًا… محبة ملهاش حدود.", v:"لأنه هكذا أحب الله العالم حتى بذل ابنه الوحيد، لكي لا يهلك كل من يؤمن به، بل تكون له الحياة الأبدية.", r:"يوحنا 3: 16"},
+  {w:"عمانوئيل… الله معاكي، في كل لحظة وفي كل مكان.", v:"هوذا العذراء تحبل وتلد ابنًا، ويدعون اسمه عمانوئيل الذي تفسيره: الله معنا.", r:"متى 1: 23"},
+  {w:"بركة كبيرة عليكي وعلى كل اللي بتحبيهم.", v:"يباركك الرب ويحرسك. يضيء الرب بوجهه عليك ويرحمك. يرفع الرب وجهه عليك ويمنحك سلامًا.", r:"العدد 6: 24-26"},
+  {w:"أتمنى ربنا يديكي كل أمنيات قلبك الحلوة.", v:"وتلذذ بالرب فيعطيك سؤل قلبك.", r:"مزمور 37: 4"},
+  {w:"سلّمي طريقك ليه، وهو هيعمل أحلى من اللي تتخيليه.", v:"سلّم للرب طريقك واتكل عليه وهو يُجري.", r:"مزمور 37: 5"},
+  {w:"مفيش قلق يقدر يقف قدام سلام ربنا اللي جواكي.", v:"لا تهتموا بشيء، بل في كل شيء بالصلاة والدعاء مع الشكر، لتُعلم طلباتكم لدى الله. وسلام الله الذي يفوق كل عقل، يحفظ قلوبكم وأفكاركم في المسيح يسوع.", r:"فيلبي 4: 6-7"},
+  {w:"ارمي همّك كله عليه… هو بيهتم بيكي بجد.", v:"ملقين كل همكم عليه، لأنه هو يعتني بكم.", r:"بطرس الأولى 5: 7"},
+  {w:"عونك دايمًا جاي من فوق، من صانع السما والأرض.", v:"أرفع عينيّ إلى الجبال، من حيث يأتي عوني! معونتي من عند الرب، صانع السماوات والأرض.", r:"مزمور 121: 1-2"},
+  {w:"ربنا يحفظ خروجك ودخولك، وكل مشوار تمشيه.", v:"الرب يحفظ خروجك ودخولك من الآن وإلى الدهر.", r:"مزمور 121: 8"},
+  {w:"مراحم جديدة كل صباح… كل يوم بداية حلوة ليكي.", v:"إنه من إحسانات الرب أننا لم نفن، لأن مراحمه لا تزول. هي جديدة في كل صباح. كثيرة أمانتك.", r:"مراثي إرميا 3: 22-23"},
+  {w:"في أي مية أو نار تعدّي فيها، هو معاكي ومش هيسيبك.", v:"إذا اجتزت في المياه فأنا معك، وفي الأنهار فلا تغمرك. إذا مشيت في النار فلا تُلذع، واللهيب لا يحرقك.", r:"إشعياء 43: 2"},
+  {w:"انتي غالية عنده جدًا… دعاكي باسمك.", v:"لا تخف لأني فديتك. دعوتك باسمك. أنت لي.", r:"إشعياء 43: 1"},
+  {w:"ربنا بيفرح بيكي وبيبتهج بيكي بترنّم… تخيلي!", v:"الرب إلهك في وسطك جبار. يخلّص. يبتهج بك فرحًا. يسكت في محبته. يبتهج بك بترنم.", r:"صفنيا 3: 17"},
+  {w:"حتى في ضعفك، نعمته كفاية وزيادة.", v:"تكفيك نعمتي، لأن قوتي في الضعف تُكمل.", r:"كورنثوس الثانية 12: 9"},
+  {w:"يملاكي رجاء وسرور وسلام يفيض على كل اللي حواليكي.", v:"وليملأكم إله الرجاء كل سرور وسلام في الإيمان، لتزدادوا في الرجاء بقوة الروح القدس.", r:"رومية 15: 13"},
+  {w:"نور ربنا يبدد أي خوف أو ضلمة في طريقك.", v:"الرب نوري وخلاصي، ممن أخاف؟ الرب حصن حياتي، ممن أرتعب؟", r:"مزمور 27: 1"},
+  {w:"ملايكة تحرسك في كل طرقك.", v:"لأنه يوصي ملائكته بك لكي يحفظوك في كل طرقك.", r:"مزمور 91: 11"},
+  {w:"تعيشي دايمًا في ستر العلي وفي ظله.", v:"الساكن في ستر العلي، في ظل القدير يبيت.", r:"مزمور 91: 1"},
+  {w:"كل شغلك وأحلامك تثبت وتنجح بإيده.", v:"ألقِ على الرب أعمالك فتُثبَّت أفكارك.", r:"أمثال 16: 3"},
+  {w:"اسمه برج حصين ليكي… اجري عليه في أي وقت.", v:"اسم الرب برج حصين، يركض إليه الصديق ويتمنّع.", r:"أمثال 18: 10"},
+  {w:"كل حاجة حلوة في حياتك هدية من فوق… وربنا لسه عنده هدايا كتير ليكي.", v:"كل عطية صالحة وكل موهبة تامة هي من فوق، نازلة من عند أبي الأنوار.", r:"يعقوب 1: 17"},
+  {w:"روح قوة ومحبة ونصح… مش روح فشل أبدًا.", v:"لأن الله لم يعطنا روح الفشل، بل روح القوة والمحبة والنصح.", r:"تيموثاوس الثانية 1: 7"},
+  {w:"متتعبيش من عمل الخير… الحصاد جاي في وقته.", v:"فلا نفشل في عمل الخير لأننا سنحصد في وقته إن كنا لا نكلّ.", r:"غلاطية 6: 9"},
+  {w:"كل اللي بتعمليه من قلبك، ربنا شايفه ومقدّره.", v:"وكل ما فعلتم، فاعملوا من القلب، كما للرب ليس للناس.", r:"كولوسي 3: 23"},
+  {w:"انتي نور… ومينفعش النور ده يستخبى.", v:"أنتم نور العالم. لا يمكن أن تُخفى مدينة موضوعة على جبل.", r:"متى 5: 14"},
+  {w:"نورك يفضل منوّر قدام الناس، ويمجّدوا ربنا بسببك.", v:"فليضئ نوركم هكذا قدام الناس، لكي يروا أعمالكم الحسنة، ويمجدوا أباكم الذي في السماوات.", r:"متى 5: 16"},
+  {w:"تمشي دايمًا في النور، ومتعرفيش الضلمة.", v:"أنا هو نور العالم. من يتبعني فلا يمشي في الظلمة بل يكون له نور الحياة.", r:"يوحنا 8: 12"},
+  {w:"مهما كانت الضلمة، النور دايمًا بيغلب.", v:"والنور يضيء في الظلمة، والظلمة لم تدركه.", r:"يوحنا 1: 5"},
+  {w:"حياة أفضل… وأفضل… وأفضل كل يوم.", v:"وأما أنا فقد أتيت لتكون لهم حياة وليكون لهم أفضل.", r:"يوحنا 10: 10"},
+  {w:"ثقي… هو غلب العالم، وانتي هتغلبي معاه.", v:"في العالم سيكون لكم ضيق، ولكن ثقوا: أنا قد غلبت العالم.", r:"يوحنا 16: 33"},
+  {w:"مش لوحدك ولا يوم… هو معاكي كل الأيام.", v:"وها أنا معكم كل الأيام إلى انقضاء الدهر.", r:"متى 28: 20"},
+  {w:"وعد ثابت ليكي: مش هيهملك ولا هيسيبك.", v:"لأنه قال: لا أهملك ولا أتركك.", r:"عبرانيين 13: 5"},
+  {w:"هو سابقك في كل طريق، ومجهّز الخير قبل ما توصلي.", v:"والرب سائر أمامك. هو يكون معك. لا يهملك ولا يتركك. لا تخف ولا ترتعب.", r:"التثنية 31: 8"},
+  {w:"تدوقي طيبة ربنا في كل تفصيلة في يومك.", v:"ذوقوا وانظروا ما أطيب الرب! طوبى للرجل المتوكل عليه.", r:"مزمور 34: 8"},
+  {w:"لو قلبك اتكسر في يوم، هو أقرب ليكي من أي حد.", v:"قريب هو الرب من المنكسري القلوب، ويخلّص المنسحقي الروح.", r:"مزمور 34: 18"},
+  {w:"ربنا يشفي على إيديكي كتير، ويشفي قلبك من أي وجع.", v:"باركي يا نفسي الرب، ولا تنسي كل حسناته. الذي يغفر جميع ذنوبك. الذي يشفي كل أمراضك.", r:"مزمور 103: 2-3"},
+  {w:"الشافي الحقيقي شغّال معاكي في كل حالة بتعالجيها.", v:"فإني أنا الرب شافيك.", r:"الخروج 15: 26"},
+  {w:"أتمنالك صحة وعافية ليكي ولكل اللي بتحبيهم.", v:"اشفني يا رب فأُشفى. خلّصني فأُخلّص، لأنك أنت تسبيحتي.", r:"إرميا 17: 14"},
+  {w:"اطلبي منه… عنده عظائم لسه متعرفيهاش.", v:"ادعني فأجيبك وأخبرك بعظائم وعوائص لم تعرفها.", r:"إرميا 33: 3"},
+  {w:"كل يوم في السنة الجديدة يكون يوم فرح صنعه الرب.", v:"هذا هو اليوم الذي صنعه الرب، نبتهج ونفرح فيه.", r:"مزمور 118: 24"},
+  {w:"ربنا يعظّم العمل معاكي وتفضلي فرحانة.", v:"عظّم الرب العمل معنا، وصرنا فرحين.", r:"مزمور 126: 3"},
+  {w:"افرحي… وتاني بقولك افرحي!", v:"افرحوا في الرب كل حين، وأقول أيضًا: افرحوا.", r:"فيلبي 4: 4"},
+  {w:"قلب شاكر وفرحان كل حين.", v:"افرحوا كل حين. صلّوا بلا انقطاع. اشكروا في كل شيء.", r:"تسالونيكي الأولى 5: 16-18"},
+  {w:"فرح الرب يبقى قوتك اللي مبتخلصش.", v:"لأن فرح الرب هو قوتكم.", r:"نحميا 8: 10"},
+  {w:"شبع سرور ونِعَم من يمينه إلى الأبد.", v:"تعرّفني سبيل الحياة. أمامك شبع سرور. في يمينك نِعَم إلى الأبد.", r:"مزمور 16: 11"},
+  {w:"أي دموع بالليل، بييجي بعدها ترنيم الصبح.", v:"عند المساء يبيت البكاء، وفي الصباح ترنّم.", r:"مزمور 30: 5"},
+  {w:"عينه عليكي… وهو اللي بيرشدك للطريق.", v:"أعلّمك وأرشدك الطريق التي تسلكها. أنصحك. عيني عليك.", r:"مزمور 32: 8"},
+  {w:"كلمته تنوّر كل خطوة جاية.", v:"سراج لرجلي كلامك ونور لسبيلي.", r:"مزمور 119: 105"},
+  {w:"سلام كامل لعقلك وقلبك… سالمة سالمة.", v:"ذو الرأي الممكَّن تحفظه سالمًا سالمًا، لأنه عليك متوكل.", r:"إشعياء 26: 3"},
+  {w:"الجبال ممكن تتهز، لكن محبته ليكي لأ.", v:"فإن الجبال تزول، والآكام تتزعزع، أما إحساني فلا يزول عنكِ، وعهد سلامي لا يتزعزع، قال راحمكِ الرب.", r:"إشعياء 54: 10"},
+  {w:"انتي منقوشة على كفّه… عمره ما هينساكي.", v:"هوذا على كفّيّ نقشتكِ.", r:"إشعياء 49: 16"},
+  {w:"قومي استنيري… نورك جه ومجد الرب أشرق عليكي.", v:"قومي استنيري لأنه قد جاء نوركِ، ومجد الرب أشرق عليكِ.", r:"إشعياء 60: 1"},
+  {w:"العز والبهاء لِبسك، وتضحكي على الزمن الجاي.", v:"العز والبهاء لباسها، وتضحك على الزمن الآتي.", r:"أمثال 31: 25"},
+  {w:"ستات كتير عملوا حاجات حلوة… بس انتي فُقتي عليهم كلهم.", v:"بنات كثيرات عملن فضلًا، أما أنتِ ففُقتِ عليهن جميعًا.", r:"أمثال 31: 29"},
+  {w:"ربنا في وسطك فمش هتتزعزعي… وبيعينك من أول الصبح.", v:"الله في وسطها فلن تتزعزع. يعينها الله عند إقبال الصبح.", r:"مزمور 46: 5"},
+  {w:"مفيش حاجة مستحيلة… ولا حلم صعب عليه.", v:"لأنه ليس شيء غير ممكن لدى الله.", r:"لوقا 1: 37"},
+  {w:"طوباكي لأنك آمنتي، وكل وعد هيتم.", v:"فطوبى للتي آمنت أن يتم ما قيل لها من قِبَل الرب.", r:"لوقا 1: 45"},
+  {w:"روحك تبتهج وتفرح دايمًا زي العدرا مريم.", v:"تعظّم نفسي الرب، وتبتهج روحي بالله مخلّصي.", r:"لوقا 1: 46-47"},
+  {w:"يكون ليكي دايمًا نجمة تهديكي، وفرح عظيم جدًا لما توصلي.", v:"فلما رأوا النجم فرحوا فرحًا عظيمًا جدًا.", r:"متى 2: 10"},
+  {w:"نعمة وحق يملوا حياتك وبيتك.", v:"والكلمة صار جسدًا وحلّ بيننا، ورأينا مجده، مجدًا كما لوحيد من الآب، مملوءًا نعمة وحقًا.", r:"يوحنا 1: 14"},
+  {w:"محبته سابقة… انتي محبوبة قبل ما تعملي أي حاجة.", v:"نحن نحبه لأنه هو أحبنا أولًا.", r:"يوحنا الأولى 4: 19"},
+  {w:"اللي جواكي أعظم من أي حاجة بتواجهيها.", v:"لأن الذي فيكم أعظم من الذي في العالم.", r:"يوحنا الأولى 4: 4"},
+  {w:"محبة صبورة ورقيقة تحاوطك من كل ناحية.", v:"المحبة تتأنى وترفق. المحبة لا تحسد. المحبة لا تتفاخر، ولا تنتفخ.", r:"كورنثوس الأولى 13: 4"},
+  {w:"كل أمورك تكون في محبة وهدوء.", v:"لتصر كل أموركم في محبة.", r:"كورنثوس الأولى 16: 14"},
+  {w:"لو ربنا معاكي… مين يقدر عليكي؟", v:"إن كان الله معنا، فمن علينا؟", r:"رومية 8: 31"},
+  {w:"أكتر من منتصرة… دايمًا.", v:"ولكننا في هذه جميعها يعظم انتصارنا بالذي أحبنا.", r:"رومية 8: 37"},
+  {w:"فرحانة في الرجاء، صابرة في الضيق، وقريبة منه دايمًا.", v:"فرحين في الرجاء، صابرين في الضيق، مواظبين على الصلاة.", r:"رومية 12: 12"},
+  {w:"أكتر بكتير جدًا من اللي بتطلبيه أو بتفكري فيه.", v:"والقادر أن يفعل فوق كل شيء، أكثر جدًا مما نطلب أو نفتكر، بحسب القوة التي تعمل فينا.", r:"أفسس 3: 20"},
+  {w:"انتي عمل إيده الجميل، ومخلوقة لأعمال حلوة.", v:"لأننا نحن عمله، مخلوقين في المسيح يسوع لأعمال صالحة، قد سبق الله فأعدّها لكي نسلك فيها.", r:"أفسس 2: 10"},
+  {w:"اللي بدأ فيكي عمل حلو هو اللي هيكمّله.", v:"واثقًا بهذا عينه أن الذي ابتدأ فيكم عملًا صالحًا يكمّل إلى يوم يسوع المسيح.", r:"فيلبي 1: 6"},
+  {w:"كل احتياجك متسدّد من غناه.", v:"فيملأ إلهي كل احتياجكم بحسب غناه في المجد في المسيح يسوع.", r:"فيلبي 4: 19"},
+  {w:"سنة جديدة… وبداية جديدة… والقديم عدّى.", v:"إذًا إن كان أحد في المسيح فهو خليقة جديدة. الأشياء العتيقة قد مضت، هوذا الكل قد صار جديدًا.", r:"كورنثوس الثانية 5: 17"},
+  {w:"حاجة جديدة جاية بتنبت دلوقتي… استنيها.", v:"هأنذا صانع أمرًا جديدًا. الآن ينبت. ألا تعرفونه؟", r:"إشعياء 43: 19"},
+  {w:"ربنا يجبر بخاطرك في كل حاجة، ويشفي أي كسر في القلب.", v:"يشفي المنكسري القلوب، ويجبر كسرهم.", r:"مزمور 147: 3"},
+  {w:"حكمة في كل قرار وكل تشخيص وكل كلمة.", v:"وإنما إن كان أحدكم تعوزه حكمة، فليطلب من الله الذي يعطي الجميع بسخاء ولا يعيّر، فسيُعطى له.", r:"يعقوب 1: 5"},
+  {w:"قلبك يفضل محفوظ ونقي وحلو زي ما هو.", v:"فوق كل تحفظ احفظ قلبك، لأن منه مخارج الحياة.", r:"أمثال 4: 23"},
+  {w:"انتي معمولة بعجب… افتكري ده كل ما تبصّي في المراية.", v:"أحمدك من أجل أني قد امتزت عجبًا. عجيبة هي أعمالك، ونفسي تعرف ذلك يقينًا.", r:"مزمور 139: 14"},
+  {w:"ربنا يديكي حسب قلبك ويتمم كل رأيك.", v:"ليعطك حسب قلبك، ويتمم كل رأيك.", r:"مزمور 20: 4"},
+  {w:"إيديكي اللي بتخدم وتعالج… ربنا يثبّت عملها ويباركه.", v:"ولتكن نعمة الرب إلهنا علينا، وعمل أيدينا ثبّت علينا، وعمل أيدينا ثبّته.", r:"مزمور 90: 17"},
+  {w:"ناجحة وصحيحة… في كل حاجة.", v:"أيها الحبيب، في كل شيء أروم أن تكون ناجحًا وصحيحًا، كما أن نفسك ناجحة.", r:"يوحنا الثالثة 1: 2"},
+  {w:"اطلبي الملكوت الأول… والباقي كله هيتزاد.", v:"لكن اطلبوا أولًا ملكوت الله وبره، وهذه كلها تُزاد لكم.", r:"متى 6: 33"},
+  {w:"متشيليش همّ بكرة… بكرة في إيده.", v:"فلا تهتموا للغد، لأن الغد يهتم بما لنفسه.", r:"متى 6: 34"},
+  {w:"نوم هادي وراحة وطمأنينة كل ليلة.", v:"بسلامة أضطجع بل أيضًا أنام، لأنك أنت يا رب منفردًا في طمأنينة تسكّنني.", r:"مزمور 4: 8"},
+  {w:"مش هيمنع عنك أي خير أبدًا.", v:"لأن الرب، الله، شمس ومجنّ. الرب يعطي رحمة ومجدًا. لا يمنع خيرًا عن السالكين بالكمال.", r:"مزمور 84: 11"},
+  {w:"فرحه يثبت فيكي ويكمّل فرحك.", v:"كلمتكم بهذا لكي يثبت فرحي فيكم ويُكمل فرحكم.", r:"يوحنا 15: 11"},
+  {w:"شكرًا لله على عطيته اللي ملهاش وصف… وكل سنة وانتي طيبة يا دكتور مادونا.", v:"فشكرًا لله على عطيته التي لا يُعبَّر عنها!", r:"كورنثوس الثانية 9: 15"},
+];
+console.assert(GIFTS.length === 100, 'expected 100 gifts, got ' + GIFTS.length);
+
+/* ===================================================================== */
+const TAU = Math.PI * 2;
+const ar = n => Number(n).toLocaleString('ar-EG');
+const $ = s => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isTouch = matchMedia('(pointer: coarse)').matches;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rng = mulberry32(20261225);
+
+const STORE_KEY = 'madonna-tree-opened-v1';
+let opened = new Set();
+try { opened = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || '[]')); } catch(e) {}
+const saveOpened = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify([...opened])); } catch(e) {} };
+
+const PALETTES = [
+  {bg:'#c8283a', bg2:'#8f1626', rib:'#f5c95b'},
+  {bg:'#1f7a4f', bg2:'#11482d', rib:'#f6e7c4'},
+  {bg:'#f2c14e', bg2:'#c98f24', rib:'#b5172e'},
+  {bg:'#2d5fb0', bg2:'#173a75', rib:'#eef2f8'},
+  {bg:'#f5f1e8', bg2:'#d6cdbb', rib:'#c8283a'},
+  {bg:'#7b3fa0', bg2:'#4d2370', rib:'#f5c95b'},
+  {bg:'#df5c84', bg2:'#a8325a', rib:'#fff1d6'},
+  {bg:'#0f8a8a', bg2:'#075757', rib:'#ffd27a'},
+];
+const palOf = i => PALETTES[(i * 5 + 3) % PALETTES.length];
+
+/* ---------------- Renderer / scene ---------------- */
+const canvas = $('#scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const DPR = Math.min(devicePixelRatio || 1, isTouch ? 1.6 : 2);
+renderer.setPixelRatio(DPR);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0d1f3d, 0.0105);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 600);
+const TARGET = new THREE.Vector3(0, 6.1, 0);
+function idealDistance(){
+  const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
+  const dH = 8.2 / Math.tan(vf);
+  const dW = 6.9 / (Math.tan(vf) * camera.aspect);
+  return Math.max(dH, dW) * (camera.aspect < 1 ? 1.16 : 1.04);
+}
+camera.position.set(0, 20, 60);
+
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(TARGET);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 7;
+controls.maxDistance = 42;
+controls.minPolarAngle = 0.25;
+controls.maxPolarAngle = Math.PI * 0.53;
+controls.rotateSpeed = 0.7;
+controls.autoRotate = !reduceMotion;
+controls.autoRotateSpeed = 0.55;
+controls.enabled = false;
+let resumeTimer = null;
+controls.addEventListener('start', () => { controls.autoRotate = false; clearTimeout(resumeTimer); });
+controls.addEventListener('end', () => { clearTimeout(resumeTimer); if(!reduceMotion) resumeTimer = setTimeout(() => controls.autoRotate = true, 7000); });
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.18;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.75, 0.5, 1.0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------------- Helpers: textures ---------------- */
+function radialTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)', size = 64){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+  grd.addColorStop(0, inner); grd.addColorStop(0.35, inner.replace(/[\d.]+\)$/, '0.55)')); grd.addColorStop(1, outer);
+  g.fillStyle = grd; g.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const dotTex = radialTexture();
+
+/* ---------------- Sky, stars, moon ---------------- */
+const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: { top: { value: new THREE.Color(0x01040c) }, mid: { value: new THREE.Color(0x0d1f3d) }, low: { value: new THREE.Color(0x182c50) } },
+  vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP;
+    void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.55, h)) : mix(mid, low, smoothstep(0.0, -0.25, h)); gl_FragColor = vec4(c, 1.0); }`
+}));
+scene.add(sky);
+
+{
+  const N = 1800, p = new Float32Array(N * 3);
+  for(let i = 0; i < N; i++){
+    const u = rng() * TAU, v = 0.08 + rng() * 0.92;
+    const y = v, rr = Math.sqrt(1 - y * y);
+    p.set([Math.cos(u) * rr * 260, y * 260, Math.sin(u) * rr * 260], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  var stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.7, sizeAttenuation: false, color: 0xdfe8ff, fog: false, transparent: true, opacity: 0.85, map: dotTex, depthWrite: false }));
+  scene.add(stars);
+}
+const moon = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.45, 1.3), fog: false }));
+moon.position.set(-85, 70, -170);
+scene.add(moon);
+
+/* ---------------- Lights ---------------- */
+scene.add(new THREE.HemisphereLight(0x7d9ce6, 0x141a2c, 0.32));
+const moonLight = new THREE.DirectionalLight(0xbfd4ff, 0.55); moonLight.position.set(-20, 30, -10); scene.add(moonLight);
+const warmA = new THREE.PointLight(0xffb36b, 55, 45, 1.6); warmA.position.set(7, 7, 12); scene.add(warmA);
+const warmB = new THREE.PointLight(0xff8a4c, 30, 30, 1.6); warmB.position.set(-8, 3, 7); scene.add(warmB);
+const baseGlow = new THREE.PointLight(0xffc27a, 22, 14, 1.8); baseGlow.position.set(0, 1.2, 3); scene.add(baseGlow);
+
+/* ---------------- Ground ---------------- */
+{
+  const g = new THREE.PlaneGeometry(220, 220, 140, 140); g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position;
+  for(let i = 0; i < pos.count; i++){
+    const x = pos.getX(i), z = pos.getZ(i), r = Math.hypot(x, z);
+    const k = THREE.MathUtils.smoothstep(r, 7, 18);
+    pos.setY(i, k * (Math.sin(x * 0.21) * Math.cos(z * 0.17) * 0.6 + Math.sin(x * 0.07 + z * 0.11) * 1.1 + Math.sin(z * 0.5 + x * 0.3) * 0.15));
+  }
+  g.computeVertexNormals();
+  const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xaebfd8, roughness: 0.95, metalness: 0 }));
+  scene.add(ground);
+}
+
+/* ---------------- Tree ---------------- */
+const treeGroup = new THREE.Group(); scene.add(treeGroup);
+const TIERS = [];
+for(let i = 0; i < 8; i++) TIERS.push({ yb: 1.2 + i * 1.3, h: 3.2 - i * 0.15, rb: 5.2 * (1 - i / 8.6) });
+const TREE_TOP = TIERS[7].yb + TIERS[7].h;
+const rAt = (T, y) => Math.max(0, T.rb * (1 - (y - T.yb) / T.h));
+function surfaceAt(y){ let m = 0.7; for(const T of TIERS) if(y >= T.yb - 0.01 && y <= T.yb + T.h) m = Math.max(m, rAt(T, y)); return m; }
+
+const snowTint = new THREE.Color(0xe8f0f8);
+function tierGeometry(rb, h, seed, hue = 0.36, baseL = 0.15){
+  const geo = new THREE.ConeGeometry(rb, h, 48, 6, false);
+  const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color(), v = new THREE.Vector3();
+  for(let i = 0; i < pos.count; i++){
+    v.fromBufferAttribute(pos, i);
+    const yN = (v.y + h / 2) / h, rr = Math.hypot(v.x, v.z), a = Math.atan2(v.z, v.x);
+    const n1 = Math.sin(a * 12 + seed) * 0.5 + 0.5;
+    const n2 = Math.sin(a * 29 + seed * 2.3 + yN * 7) * 0.5 + 0.5;
+    if(rr > 1e-4){
+      const k = 1 + (n1 * 0.14 + n2 * 0.06 - 0.1) * (1 - yN * 0.6);
+      v.x *= k; v.z *= k;
+      if(yN < 0.02) v.y -= 0.2 * n1; else v.y += (n2 - 0.5) * 0.08 * (1 - yN);
+    }
+    pos.setXYZ(i, v.x, v.y, v.z);
+    c.setHSL(hue + (n1 - 0.5) * 0.03, 0.55, baseL + 0.09 * n2 + 0.09 * (1 - yN) * n1);
+    if(yN < 0.07 && n1 > 0.72) c.lerp(snowTint, 0.6);
+    col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0 });
+TIERS.forEach((T, i) => {
+  const m = new THREE.Mesh(tierGeometry(T.rb, T.h, i * 1.7 + 0.4), treeMat);
+  m.position.y = T.yb + T.h / 2; treeGroup.add(m);
+});
+{
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.75, 2, 16), new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.9 }));
+  trunk.position.y = 1; treeGroup.add(trunk);
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.7, 0.07, 64), new THREE.MeshStandardMaterial({ color: 0x9e1b2b, roughness: 0.85 }));
+  skirt.position.y = 0.04; treeGroup.add(skirt);
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(3.68, 0.06, 8, 96), new THREE.MeshStandardMaterial({ color: 0xf5c95b, metalness: 0.8, roughness: 0.3 }));
+  trim.rotation.x = Math.PI / 2; trim.position.y = 0.08; treeGroup.add(trim);
+}
+
+/* Background pines */
+{
+  const parts = [0, 1, 2].map(i => { const g = tierGeometry(2.2 - i * 0.6, 2.6 - i * 0.3, i * 3.1 + 1, 0.4, 0.09); g.translate(0, 1.2 + i * 1.3 + (2.6 - i * 0.3) / 2, 0); return g; });
+  const geo = mergeGeometries(parts);
+  const N = 46, im = new THREE.InstancedMesh(geo, treeMat, N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+  for(let i = 0; i < N; i++){
+    const a = rng() * TAU, r = 36 + rng() * 45, sc = 0.8 + rng() * 1.1;
+    p.set(Math.cos(a) * r, -0.3, Math.sin(a) * r); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng() * TAU); s.set(sc, sc * (0.9 + rng() * 0.4), sc);
+    im.setMatrixAt(i, m.compose(p, q, s));
+  }
+  scene.add(im);
+}
+
+/* Star on top */
+function starShape(outer, inner, n = 5){
+  const s = new THREE.Shape();
+  for(let i = 0; i < n * 2; i++){ const r = i % 2 ? inner : outer, a = i / (n * 2) * TAU + Math.PI / 2; const x = Math.cos(a) * r, y = Math.sin(a) * r; i ? s.lineTo(x, y) : s.moveTo(x, y); }
+  s.closePath(); return s;
+}
+const starGeo = new THREE.ExtrudeGeometry(starShape(0.95, 0.42), { depth: 0.22, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.08, bevelSegments: 2 });
+starGeo.center();
+const starMat = new THREE.MeshStandardMaterial({ color: 0xffd56a, emissive: 0xffb627, emissiveIntensity: 2.4, metalness: 0.6, roughness: 0.3 });
+const star = new THREE.Mesh(starGeo, starMat);
+star.position.set(0, TREE_TOP + 0.75, 0); star.userData.star = true;
+treeGroup.add(star);
+const starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTexture('rgba(255,214,120,1)', 'rgba(255,180,60,0)', 128), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 }));
+starGlow.scale.setScalar(5); starGlow.position.copy(star.position); treeGroup.add(starGlow);
+const starLight = new THREE.PointLight(0xffd27a, 18, 12, 1.6); starLight.position.copy(star.position); treeGroup.add(starLight);
+
+/* ---------------- Gifts: layout ---------------- */
+const COUNTS = [22, 19, 16, 14, 11, 8, 6, 4];
+const specs = [];
+TIERS.forEach((T, ti) => {
+  const c = COUNTS[ti], nB = Math.floor(c / 2), nA = c - nB, s = 0.62 - ti * 0.04, rot = ti * 0.9 + 0.3;
+  for(let j = 0; j < nA; j++){
+    const y = T.yb + 0.28 + s / 2;
+    specs.push({ a: rot + j / nA * TAU, y, r: rAt(T, y) + s * 0.34, s, hang: false });
+  }
+  for(let j = 0; j < nB; j++){
+    const sh = s * 0.9, attachY = T.yb + 0.02, L = 0.14 + (j % 2) * 0.14, y = attachY - L - sh / 2;
+    specs.push({ a: rot + (j + 0.5) / nB * TAU, y, r: Math.max(T.rb * 0.9, surfaceAt(y) + sh * 0.62), s: sh, hang: true, attachY, L });
+  }
+});
+// push overlapping gifts apart (angles only)
+for(let it = 0; it < 80; it++){
+  let moved = false;
+  for(let i = 0; i < specs.length; i++) for(let j = i + 1; j < specs.length; j++){
+    const A = specs[i], B = specs[j];
+    if(Math.abs(A.y - B.y) > (A.s + B.s) * 0.65) continue;
+    const d = Math.hypot(Math.cos(A.a) * A.r - Math.cos(B.a) * B.r, A.y - B.y, Math.sin(A.a) * A.r - Math.sin(B.a) * B.r);
+    const min = (A.s + B.s) * 0.64;
+    if(d < min){
+      let da = B.a - A.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      const sg = da >= 0 ? 1 : -1, push = (min - d) * 0.5 + 0.001;
+      A.a -= sg * push / A.r; B.a += sg * push / B.r; moved = true;
+    }
+  }
+  if(!moved) break;
+}
+
+/* ---------------- Gifts: meshes ---------------- */
+function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function makeGiftTexture(idx, pal, isOpen){
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, S, S); grd.addColorStop(0, pal.bg); grd.addColorStop(1, pal.bg2);
+  g.fillStyle = grd; g.fillRect(0, 0, S, S);
+  g.globalAlpha = 0.2; g.fillStyle = pal.rib;
+  for(let y = 16; y < S; y += 32) for(let x = ((y / 32) % 2) * 16 + 16; x < S; x += 32){ g.beginPath(); g.arc(x, y, 3.2, 0, TAU); g.fill(); }
+  g.globalAlpha = 1;
+  g.fillStyle = pal.rib; g.fillRect(109, 0, 38, S); g.fillRect(0, 109, S, 38);
+  g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(109, 0, 4, S); g.fillRect(143, 0, 4, S); g.fillRect(0, 109, S, 4); g.fillRect(0, 143, S, 4);
+  // tag
+  g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+  roundRect(g, 40, 74, 176, 108, 18); g.fillStyle = '#fffaf0'; g.fill(); g.restore();
+  roundRect(g, 47, 81, 162, 94, 13); g.strokeStyle = '#d9a83c'; g.lineWidth = 3; g.setLineDash([6, 5]); g.stroke(); g.setLineDash([]);
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+  g.fillStyle = '#9e1b2b'; g.font = '700 40px "Aref Ruqaa", "Amiri", serif'; g.fillText('من ماركو', 128, 112);
+  g.fillStyle = '#1f4d36'; g.font = '800 30px "Cairo", sans-serif'; g.fillText(ar(idx + 1), 128, 152);
+  if(isOpen){
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(0, 0, S, S);
+    g.beginPath(); g.arc(206, 52, 30, 0, TAU); g.fillStyle = '#2f9e5b'; g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#fff'; g.font = '800 34px "Cairo", sans-serif'; g.fillText('✓', 206, 54);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+const giftObjs = [];
+const pickables = [];
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const bowGeo = new THREE.TorusGeometry(0.17, 0.05, 8, 24);
+const knotGeo = new THREE.SphereGeometry(0.08, 12, 8);
+const stringMat = new THREE.MeshStandardMaterial({ color: 0xf5c95b, metalness: 0.8, roughness: 0.3 });
+const ribbonMats = {};
+const ribbonMat = hex => ribbonMats[hex] ||= new THREE.MeshStandardMaterial({ color: hex, roughness: 0.35, metalness: 0.35 });
+
+function buildGifts(){
+  specs.forEach((sp, idx) => {
+    const pal = palOf(idx);
+    const mat = new THREE.MeshStandardMaterial({ map: makeGiftTexture(idx, pal, opened.has(idx)), roughness: 0.55, metalness: 0.05, emissive: 0xffffff, emissiveIntensity: 0 });
+    const box = new THREE.Mesh(boxGeo, mat); box.userData.index = idx;
+    const inner = new THREE.Group(); inner.add(box);
+    const rm = ribbonMat(pal.rib);
+    const b1 = new THREE.Mesh(bowGeo, rm); b1.position.set(-0.14, 0.6, 0); b1.rotation.z = 0.7;
+    const b2 = new THREE.Mesh(bowGeo, rm); b2.position.set(0.14, 0.6, 0); b2.rotation.z = -0.7;
+    const kn = new THREE.Mesh(knotGeo, rm); kn.position.y = 0.53;
+    inner.add(b1, b2, kn);
+    inner.scale.setScalar(sp.s);
+
+    const x = Math.cos(sp.a) * sp.r, z = Math.sin(sp.a) * sp.r;
+    const pivot = new THREE.Group(), swing = new THREE.Group();
+    pivot.add(swing); swing.add(inner);
+    if(sp.hang){
+      pivot.position.set(x, sp.attachY, z);
+      inner.position.y = -(sp.L + sp.s / 2);
+      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, sp.L + 0.05, 5), stringMat);
+      str.position.y = -(sp.L + 0.05) / 2 + 0.02; swing.add(str);
+    } else {
+      pivot.position.set(x, sp.y, z);
+      inner.rotation.x = -0.3;
+      inner.rotation.z = (rng() - 0.5) * 0.3;
+    }
+    pivot.lookAt(x * 2, pivot.position.y, z * 2);
+    treeGroup.add(pivot);
+    const o = { idx, pivot, swing, inner, box, mat, pal, s: sp.s, hang: sp.hang, phase: rng() * TAU, hover: 0, hoverTarget: 0, pop: 0 };
+    giftObjs.push(o); pickables.push(box);
+  });
+}
+
+/* ---------------- Baubles ---------------- */
+function collidesGift(p, rad){
+  for(const sp of specs){
+    const gx = Math.cos(sp.a) * sp.r, gz = Math.sin(sp.a) * sp.r;
+    if(Math.hypot(p.x - gx, p.y - sp.y, p.z - gz) < sp.s * 0.72 + rad) return true;
+  }
+  return false;
+}
+function pickTier(){ const tot = TIERS.reduce((a, T) => a + T.rb, 0); let r = rng() * tot; for(let i = 0; i < TIERS.length; i++){ r -= TIERS[i].rb; if(r <= 0) return i; } return 0; }
+{
+  const COLORS = [0xd42a3c, 0xf2c14e, 0xdfe3ec, 0x2f5fd0, 0x8e1b3a, 0xf2c14e, 0xd42a3c];
+  const list = [], p = new THREE.Vector3();
+  for(let tries = 0; list.length < 90 && tries < 6000; tries++){
+    const ti = pickTier(), T = TIERS[ti], span = ti === 7 ? T.h - 0.6 : 1.3;
+    const y = T.yb + 0.1 + rng() * span, a = rng() * TAU, rad = 0.12 + rng() * 0.08, r = rAt(T, y) + rad * 0.6;
+    p.set(Math.cos(a) * r, y, Math.sin(a) * r);
+    if(collidesGift(p, rad)) continue;
+    if(list.some(b => b.p.distanceTo(p) < b.rad + rad + 0.15)) continue;
+    list.push({ p: p.clone(), rad, c: COLORS[Math.floor(rng() * COLORS.length)] });
+  }
+  const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshStandardMaterial({ metalness: 0.75, roughness: 0.22 }), list.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), col = new THREE.Color();
+  list.forEach((b, i) => { s.setScalar(b.rad); im.setMatrixAt(i, m.compose(b.p, q, s)); im.setColorAt(i, col.setHex(b.c)); });
+  treeGroup.add(im);
+}
+
+/* ---------------- Garlands ---------------- */
+{
+  const gm = new THREE.MeshStandardMaterial({ color: 0xf5c95b, metalness: 0.85, roughness: 0.28, emissive: 0x6b4a10, emissiveIntensity: 0.4 });
+  TIERS.slice(0, 7).forEach((T, ti) => {
+    const pts = [], k = Math.max(4, Math.round(T.rb * 2.2));
+    for(let i = 0; i < 160; i++){
+      const a = i / 160 * TAU + ti, y = T.yb + 0.82 - 0.26 * Math.abs(Math.sin(a * k / 2 - ti * k / 2));
+      const r = rAt(T, y) + 0.06; pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+    }
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 320, 0.035, 6, true), gm);
+    treeGroup.add(tube);
+  });
+}
+
+/* ---------------- String lights ---------------- */
+const lightData = [];
+{
+  const BASE = [[3, 1.9, 0.8], [3, 1.9, 0.8], [3, 1.9, 0.8], [3, 0.35, 0.3], [0.4, 2.6, 0.6], [0.5, 1.1, 3.2], [3, 2.2, 0.4], [3, 0.8, 1.8]];
+  const add = (x, y, z) => lightData.push({ p: new THREE.Vector3(x, y, z), c: BASE[Math.floor(rng() * BASE.length)], sp: 1 + rng() * 2.5, ph: rng() * TAU });
+  TIERS.forEach(T => { const n = Math.round(T.rb * 8); for(let j = 0; j < n; j++){ const a = j / n * TAU + rng() * 0.1, r = T.rb * 1.02; add(Math.cos(a) * r, T.yb - 0.08, Math.sin(a) * r); } });
+  const p = new THREE.Vector3();
+  for(let tries = 0, n = 0; n < 170 && tries < 3000; tries++){
+    const ti = pickTier(), T = TIERS[ti], y = T.yb + 0.15 + rng() * (ti === 7 ? T.h - 0.5 : 1.15), a = rng() * TAU, r = rAt(T, y) + 0.05;
+    p.set(Math.cos(a) * r, y, Math.sin(a) * r);
+    if(collidesGift(p, 0.06)) continue;
+    add(p.x, p.y, p.z); n++;
+  }
+}
+const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.065, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false }), lightData.length);
+{
+  const m = new THREE.Matrix4(), col = new THREE.Color();
+  lightData.forEach((L, i) => { bulbs.setMatrixAt(i, m.makeTranslation(L.p.x, L.p.y, L.p.z)); bulbs.setColorAt(i, col.setRGB(...L.c)); });
+  treeGroup.add(bulbs);
+}
+
+/* ---------------- Snow + magic dust ---------------- */
+const SNOW_N = reduceMotion ? 900 : (isTouch ? 1800 : 3200);
+const snowPos = new Float32Array(SNOW_N * 3), snowVel = new Float32Array(SNOW_N), snowPh = new Float32Array(SNOW_N);
+for(let i = 0; i < SNOW_N; i++){
+  snowPos[i*3] = (rng() - 0.5) * 70; snowPos[i*3+1] = rng() * 32; snowPos[i*3+2] = (rng() - 0.5) * 70;
+  snowVel[i] = 0.6 + rng() * 1.1; snowPh[i] = rng() * TAU;
+}
+const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 0.2, map: dotTex, transparent: true, opacity: 0.9, depthWrite: false, color: 0xffffff }));
+scene.add(snow);
+
+const DUST_N = 260;
+const dustPos = new Float32Array(DUST_N * 3);
+for(let i = 0; i < DUST_N; i++){
+  const y = 0.6 + rng() * 13, r = surfaceAt(y) + 0.6 + rng() * 2.4, a = rng() * TAU;
+  dustPos.set([Math.cos(a) * r, y, Math.sin(a) * r], i * 3);
+}
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMat = new THREE.PointsMaterial({ size: 0.11, map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: new THREE.Color(1.8, 1.3, 0.5), toneMapped: false });
+const dust = new THREE.Points(dustGeo, dustMat); scene.add(dust);
+
+/* ---------------- Music (Web Audio, public-domain carols) ---------------- */
+const Audio = (() => {
+  let ctx, master, musicBus, sfxBus, playing = false, timer = null;
+  const NOTE_IDX = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const freq = (n, tr = 0) => { const m = n.match(/^([A-G])(#|b)?(\d)$/); let midi = (+m[3] + 1) * 12 + NOTE_IDX[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + tr; return 440 * Math.pow(2, (midi - 69) / 12); };
+  const SONGS = [
+    { bpm: 78, bar: 3, pickup: 0, tr: 7, notes: [['G4',1.5],['A4',.5],['G4',1],['E4',3],['G4',1.5],['A4',.5],['G4',1],['E4',3],['D5',2],['D5',1],['B4',3],['C5',2],['C5',1],['G4',3],['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],['A4',2],['A4',1],['C5',1.5],['B4',.5],['A4',1],['G4',1.5],['A4',.5],['G4',1],['E4',3],['D5',2],['D5',1],['F5',1.5],['D5',.5],['B4',1],['C5',3],['E5',3],['C5',1],['G4',1],['E4',1],['G4',1.5],['F4',.5],['D4',1],['C4',6]],
+      chords: ['C3','C3','C3','C3','G2','G2','C3','C3','F2','F2','C3','C3','F2','F2','C3','C3','G2','G2','C3','C3','C3','G2','C3','C3'] },
+    { bpm: 116, bar: 4, pickup: 0, tr: 0, sleigh: true, notes: [['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]],
+      chords: ['C3','C3','C3','C3','F2','C3','D3','G2','C3','C3','C3','C3','F2','C3','G2','C3'] },
+    { bpm: 132, bar: 3, pickup: 1, tr: 0, notes: [['G4',1],['C5',1],['C5',.5],['D5',.5],['C5',.5],['B4',.5],['A4',1],['A4',1],['A4',1],['D5',1],['D5',.5],['E5',.5],['D5',.5],['C5',.5],['B4',1],['G4',1],['G4',1],['E5',1],['E5',.5],['F5',.5],['E5',.5],['D5',.5],['C5',1],['A4',1],['G4',.5],['G4',.5],['A4',1],['D5',1],['B4',1],['C5',3]],
+      chords: ['C3','F2','D3','G2','E3','F2','G2','C3'] },
+  ];
+  const BUILT = SONGS.map(s => {
+    const ev = []; let b = 0;
+    s.notes.forEach(([n, d]) => { ev.push({ b, k: 'm', f: freq(n, s.tr), d }); b += d; });
+    s.chords.forEach((c, i) => ev.push({ b: s.pickup + i * s.bar, k: 'b', f: freq(c, s.tr > 0 ? s.tr - 12 : 0), d: s.bar }));
+    if(s.sleigh) for(let x = 0; x < b; x++) ev.push({ b: x, k: 's' });
+    ev.sort((p, q) => p.b - q.b);
+    return { ev, total: b, spb: 60 / s.bpm };
+  });
+  let songIdx = 0, evIdx = 0, songStart = 0, noiseBuf = null;
+
+  function init(){
+    if(ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    const rev = ctx.createConvolver(); const len = ctx.sampleRate * 2.8, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for(let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    rev.buffer = buf; const wet = ctx.createGain(); wet.gain.value = 0.32; rev.connect(wet).connect(master);
+    musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(master); musicBus.connect(rev);
+    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.55; sfxBus.connect(master); sfxBus.connect(rev);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate); const nd = noiseBuf.getChannelData(0); for(let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+  function bell(f, t, vol, dest, len = 1.8){
+    [[1, 1], [2, 0.32], [3, 0.1], [4.2, 0.05]].forEach(([h, a], i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f * h;
+      const L = len / (1 + i * 0.8);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * a, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + L);
+      o.connect(g).connect(dest); o.start(t); o.stop(t + L + 0.05);
+    });
+  }
+  function bass(f, t, dur){
+    const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 700;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.11, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(1.2, dur));
+    o.connect(lp).connect(g).connect(musicBus); o.start(t); o.stop(t + Math.max(1.2, dur) + 0.05);
+  }
+  function sleigh(t){
+    const s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.value = 7000;
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    s.connect(hp).connect(g).connect(musicBus); s.start(t); s.stop(t + 0.16);
+  }
+  function tick(){
+    const now = ctx.currentTime, ahead = now + 0.3;
+    for(let guard = 0; guard < 200; guard++){
+      const S = BUILT[songIdx];
+      if(evIdx >= S.ev.length){
+        const end = songStart + (S.total + 3) * S.spb;
+        if(end > ahead) break;
+        songIdx = (songIdx + 1) % BUILT.length; evIdx = 0; songStart = Math.max(end, now + 0.05); continue;
+      }
+      const e = S.ev[evIdx], t = songStart + e.b * S.spb;
+      if(t > ahead) break;
+      if(t >= now - 0.05){
+        const tt = Math.max(t, now);
+        if(e.k === 'm'){ bell(e.f, tt, 0.2, musicBus, Math.max(1.4, e.d * S.spb * 1.6)); bell(e.f / 2, tt, 0.05, musicBus, 1.2); }
+        else if(e.k === 'b') bass(e.f, tt, e.d * S.spb);
+        else sleigh(tt);
+      }
+      evIdx++;
+    }
+  }
+  function play(){
+    init(); ctx.resume();
+    if(playing) return; playing = true;
+    const S = BUILT[songIdx], b = evIdx < S.ev.length ? S.ev[evIdx].b : S.total;
+    songStart = ctx.currentTime + 0.15 - b * S.spb;
+    musicBus.gain.cancelScheduledValues(ctx.currentTime); musicBus.gain.setTargetAtTime(0.85, ctx.currentTime, 0.4);
+    clearInterval(timer); timer = setInterval(tick, 60); tick();
+  }
+  function pause(){
+    if(!ctx || !playing) return; playing = false;
+    clearInterval(timer);
+    musicBus.gain.cancelScheduledValues(ctx.currentTime); musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+  }
+  function chime(){
+    if(!ctx) return; ctx.resume();
+    const t = ctx.currentTime + 0.02;
+    [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => bell(f, t + i * 0.075, 0.18, sfxBus, 2.2));
+  }
+  function cascade(){
+    if(!ctx) return; ctx.resume();
+    const t = ctx.currentTime + 0.02, sc = [2093, 1760, 1568, 1318.5, 1174.7, 1046.5, 1318.5, 1568, 2093];
+    sc.forEach((f, i) => bell(f, t + i * 0.09, 0.14, sfxBus, 2.4));
+  }
+  return { play, pause, chime, cascade, get playing(){ return playing; } };
+})();
+
+/* ---------------- Confetti / fireworks (2D overlay) ---------------- */
+const fx = $('#fx'), fctx = fx.getContext('2d');
+let parts = [], fxRunning = false;
+const FX_COLORS = ['#f5c95b', '#e23a4e', '#2fbf71', '#ffffff', '#ff9fc0', '#7cc4ff', '#ffd27a'];
+function resizeFx(){ const d = Math.min(devicePixelRatio || 1, 2); fx.width = innerWidth * d; fx.height = innerHeight * d; fctx.setTransform(d, 0, 0, d, 0, 0); }
+resizeFx();
+function confetti(x, y, n = 140, power = 1){
+  if(reduceMotion) n = Math.round(n / 4);
+  for(let i = 0; i < n; i++){
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, sp = (5 + Math.random() * 11) * power;
+    parts.push({ t: 'c', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: 6 + Math.random() * 6, h: 4 + Math.random() * 5, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 0.35, c: FX_COLORS[i % FX_COLORS.length], life: 0, max: 110 + Math.random() * 70 });
+  }
+  runFx();
+}
+function firework(x, y){
+  const c = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)], n = 70;
+  for(let i = 0; i < n; i++){ const a = i / n * TAU, sp = 2.5 + Math.random() * 3.5; parts.push({ t: 'f', x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c, life: 0, max: 60 + Math.random() * 30 }); }
+  runFx();
+}
+function runFx(){
+  if(fxRunning) return; fxRunning = true;
+  (function loop(){
+    fctx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.life < p.max && p.y < innerHeight + 40);
+    for(const p of parts){
+      p.life++;
+      const fade = 1 - p.life / p.max;
+      if(p.t === 'c'){
+        p.vy += 0.28; p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        fctx.save(); fctx.globalAlpha = Math.min(1, fade * 2); fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+        fctx.fillStyle = p.c; fctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.rot * 2))); fctx.restore();
+      } else {
+        p.vy += 0.05; p.vx *= 0.97; p.vy *= 0.97; p.x += p.vx; p.y += p.vy;
+        fctx.globalAlpha = fade; fctx.fillStyle = p.c; fctx.beginPath(); fctx.arc(p.x, p.y, 2.2, 0, TAU); fctx.fill();
+      }
+    }
+    fctx.globalAlpha = 1;
+    if(parts.length) requestAnimationFrame(loop); else { fxRunning = false; fctx.clearRect(0, 0, innerWidth, innerHeight); }
+  })();
+}
+
+/* ---------------- UI state ---------------- */
+const giftModal = $('#giftModal'), listModal = $('#listModal'), finaleModal = $('#finaleModal');
+let current = -1, finaleShown = false, finalePending = false;
+try { finaleShown = localStorage.getItem(STORE_KEY + '-finale') === '1'; } catch(e) {}
+
+function updateProgress(){
+  const n = opened.size;
+  $('#openedCount').textContent = ar(n);
+  $('#bar').style.width = n + '%';
+  $('#btnFinale').hidden = n < 100;
+  document.querySelectorAll('#grid button').forEach((b, i) => b.classList.toggle('opened', opened.has(i)));
+}
+function buildGrid(){
+  const grid = $('#grid'); grid.innerHTML = '';
+  GIFTS.forEach((_, i) => {
+    const b = document.createElement('button'); const p = palOf(i);
+    b.style.setProperty('--c', p.bg); b.style.setProperty('--r', p.rib + 'cc');
+    b.textContent = ar(i + 1); b.setAttribute('aria-label', 'هدية رقم ' + ar(i + 1));
+    b.onclick = () => { closeModal(listModal); openGift(i); };
+    grid.appendChild(b);
+  });
+}
+function markOpened(i){
+  if(opened.has(i)) return;
+  opened.add(i); saveOpened();
+  const o = giftObjs[i];
+  if(o){ const old = o.mat.map; o.mat.map = makeGiftTexture(i, o.pal, true); o.mat.needsUpdate = true; old.dispose(); }
+  updateProgress();
+  if(opened.size === 100 && !finaleShown) finalePending = true;
+}
+
+let revealTimer = null;
+function openGift(i){
+  current = (i + 100) % 100;
+  const g = GIFTS[current], pal = palOf(current);
+  $('#giftNum').textContent = `الهدية رقم ${ar(current + 1)} من ١٠٠`;
+  $('#giftWish').textContent = g.w;
+  $('#giftVerse').textContent = '«' + g.v + '»';
+  $('#giftRef').textContent = '(' + g.r + ')';
+  const card = giftModal.querySelector('.gift-card');
+  card.style.setProperty('--box', pal.bg); card.style.setProperty('--rib', pal.rib);
+  const wasOpen = !giftModal.hidden;
+  giftModal.hidden = false;
+  giftModal.classList.remove('revealed', 'opening'); void giftModal.offsetWidth;
+  giftModal.classList.add('opening');
+  const o = giftObjs[current]; if(o) o.pop = 1;
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(() => {
+    giftModal.classList.add('revealed');
+    const r = card.getBoundingClientRect();
+    confetti(r.left + r.width / 2, r.top + r.height * 0.35, 150);
+    Audio.chime();
+    markOpened(current);
+  }, reduceMotion ? 150 : (wasOpen ? 650 : 1000));
+  $('#hint').classList.add('fade');
+  hideTooltip();
+}
+function closeModal(m){
+  m.hidden = true;
+  if(m === giftModal){ clearTimeout(revealTimer); giftModal.classList.remove('revealed', 'opening'); if(finalePending) setTimeout(showFinale, 350); }
+}
+function showFinale(){
+  finalePending = false; finaleShown = true;
+  try { localStorage.setItem(STORE_KEY + '-finale', '1'); } catch(e) {}
+  finaleModal.hidden = false;
+  Audio.cascade();
+  let k = 0; const iv = setInterval(() => {
+    firework(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * (0.12 + Math.random() * 0.35));
+    if(++k > 14) clearInterval(iv);
+  }, 380);
+  confetti(innerWidth / 2, innerHeight * 0.6, 220, 1.3);
+}
+function randomGift(){
+  const closed = GIFTS.map((_, i) => i).filter(i => !opened.has(i));
+  const pool = closed.length ? closed : GIFTS.map((_, i) => i);
+  openGift(pool[Math.floor(Math.random() * pool.length)]);
+}
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target.closest('[data-close]')) closeModal(m); }));
+giftModal.querySelector('.gift-nav').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const act = b.dataset.act;
+  if(act === 'next') openGift(current + 1);
+  else if(act === 'prev') openGift(current - 1);
+  else if(act === 'random') randomGift();
+  else if(act === 'copy'){
+    const g = GIFTS[current];
+    const txt = `🎁 الهدية رقم ${ar(current + 1)} من شجرة دكتور مادونا\n\n${g.w}\n\n«${g.v}» (${g.r})\n\nمن ماركو 🎄`;
+    try { await navigator.clipboard.writeText(txt); } catch(err){ const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    b.textContent = '✓'; setTimeout(() => b.textContent = '📋', 1400);
+  }
+});
+addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ [giftModal, listModal, finaleModal].forEach(m => { if(!m.hidden) closeModal(m); }); }
+  if(!giftModal.hidden && giftModal.classList.contains('revealed')){
+    if(e.key === 'ArrowLeft') openGift(current + 1);
+    if(e.key === 'ArrowRight') openGift(current - 1);
+  }
+});
+$('#btnRandom').onclick = randomGift;
+$('#btnList').onclick = () => { listModal.hidden = false; };
+$('#btnFinale').onclick = () => { closeModal(listModal); showFinale(); };
+let resetArmed = null;
+$('#btnReset').onclick = () => {
+  const btn = $('#btnReset');
+  if(!resetArmed){
+    btn.textContent = 'متأكدة؟ دوسي تاني عشان تقفلي كل الهدايا';
+    resetArmed = setTimeout(() => { resetArmed = null; btn.textContent = '↺ ابدئي من الأول'; }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null; btn.textContent = '✓ رجعنا من الأول';
+  setTimeout(() => btn.textContent = '↺ ابدئي من الأول', 2000);
+  [...opened].forEach(i => { const o = giftObjs[i]; const old = o.mat.map; o.mat.map = makeGiftTexture(i, o.pal, false); o.mat.needsUpdate = true; old.dispose(); });
+  opened.clear(); saveOpened(); finaleShown = false; try { localStorage.removeItem(STORE_KEY + '-finale'); } catch(e) {}
+  updateProgress();
+};
+const btnMusic = $('#btnMusic');
+btnMusic.onclick = () => {
+  if(Audio.playing){ Audio.pause(); btnMusic.classList.add('off'); btnMusic.setAttribute('aria-pressed', 'false'); }
+  else { Audio.play(); btnMusic.classList.remove('off'); btnMusic.setAttribute('aria-pressed', 'true'); }
+};
+const btnSnow = $('#btnSnow');
+btnSnow.onclick = () => { snow.visible = !snow.visible; btnSnow.classList.toggle('off', !snow.visible); btnSnow.setAttribute('aria-pressed', String(snow.visible)); };
+
+/* Countdown to Coptic Christmas (7 January) */
+function updateCountdown(){
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let target = new Date(now.getFullYear(), 0, 7);
+  if(today > target) target = new Date(now.getFullYear() + 1, 0, 7);
+  const days = Math.round((target - today) / 86400000);
+  let txt;
+  if(now.getMonth() === 0 && now.getDate() === 1) txt = 'سنة سعيدة 🎆 كل سنة وانتي طيبة';
+  else if(days === 0) txt = '✨ عيد ميلاد مجيد ✨';
+  else if(days === 1) txt = 'بكرة عيد الميلاد المجيد 🎄';
+  else if(days === 2) txt = 'باقي يومين على عيد الميلاد 🎄';
+  else txt = `باقي ${ar(days)} يوم على عيد الميلاد المجيد 🎄`;
+  $('#countdown').textContent = txt;
+}
+updateCountdown(); setInterval(updateCountdown, 60000);
+
+/* ---------------- Picking ---------------- */
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+const tooltip = $('#tooltip'), toast = $('#toast');
+let hovered = null, downInfo = null, entered = false;
+function pick(cx, cy){
+  pointer.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects([...pickables, star], false);
+  return hits.length ? hits[0].object : null;
+}
+function hideTooltip(){ tooltip.style.opacity = 0; if(hovered){ hovered.hoverTarget = 0; hovered = null; } canvas.style.cursor = ''; }
+canvas.addEventListener('pointerdown', e => { downInfo = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener('pointerup', e => {
+  if(!downInfo || !entered) return;
+  const moved = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y), dt = performance.now() - downInfo.t;
+  downInfo = null;
+  if(moved > 8 || dt > 700) return;
+  const obj = pick(e.clientX, e.clientY);
+  if(!obj) return;
+  if(obj.userData.star){ starEaster(e.clientX, e.clientY); return; }
+  openGift(obj.userData.index);
+});
+let moveQueued = null;
+canvas.addEventListener('pointermove', e => {
+  if(e.pointerType !== 'mouse' || !entered) return;
+  if(!moveQueued) requestAnimationFrame(() => {
+    const { x, y } = moveQueued; moveQueued = null;
+    const obj = pick(x, y);
+    const o = obj && !obj.userData.star ? giftObjs[obj.userData.index] : null;
+    if(hovered && hovered !== o) hovered.hoverTarget = 0;
+    hovered = o;
+    if(o){
+      o.hoverTarget = 1; canvas.style.cursor = 'pointer';
+      tooltip.textContent = `🎁 هدية رقم ${ar(o.idx + 1)}${opened.has(o.idx) ? ' • اتفتحت ✓' : ''}`;
+      tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px'; tooltip.style.opacity = 1;
+    } else if(obj && obj.userData.star){
+      canvas.style.cursor = 'pointer'; tooltip.textContent = '⭐ نجمة بيت لحم'; tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px'; tooltip.style.opacity = 1;
+    } else { canvas.style.cursor = ''; tooltip.style.opacity = 0; }
+  });
+  moveQueued = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointerleave', hideTooltip);
+let starSpin = 0, toastTimer = null;
+function starEaster(x, y){
+  starSpin = 1; Audio.cascade(); confetti(x, y, 90, 0.8);
+  toast.innerHTML = 'المجد لله في الأعالي، وعلى الأرض السلام، وبالناس المسرة ✨<small>(لوقا 2: 14)</small>';
+  toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+}
+
+/* ---------------- Loop ---------------- */
+const clock = new THREE.Clock();
+const tmpC = new THREE.Color();
+let flyT = -1; const flyFrom = new THREE.Vector3(), flyTo = new THREE.Vector3();
+function frame(){
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+
+  if(flyT >= 0){
+    flyT = Math.min(1, flyT + dt / 3.2);
+    const e = 1 - Math.pow(1 - flyT, 3);
+    camera.position.lerpVectors(flyFrom, flyTo, e);
+    camera.lookAt(TARGET);
+    if(flyT >= 1){ flyT = -1; controls.enabled = true; controls.update(); }
+  } else if(controls.enabled) controls.update();
+  else { camera.position.set(Math.sin(t * 0.08) * 30, 13, Math.cos(t * 0.08) * 30); camera.lookAt(TARGET); }
+
+  for(let i = 0; i < lightData.length; i++){
+    const L = lightData[i], k = 0.3 + 0.7 * Math.pow(Math.max(0, Math.sin(t * L.sp + L.ph)), 2);
+    bulbs.setColorAt(i, tmpC.setRGB(L.c[0] * k, L.c[1] * k, L.c[2] * k));
+  }
+  bulbs.instanceColor.needsUpdate = true;
+
+  starSpin = Math.max(0, starSpin - dt * 0.6);
+  star.rotation.y += dt * (0.6 + starSpin * 12);
+  const pulse = 1 + Math.sin(t * 2) * 0.08;
+  starGlow.scale.setScalar(5 * pulse + starSpin * 3);
+  starMat.emissiveIntensity = 2.2 + Math.sin(t * 2) * 0.4 + starSpin * 2;
+
+  for(const o of giftObjs){
+    o.hover += (o.hoverTarget - o.hover) * Math.min(1, dt * 10);
+    o.pop = Math.max(0, o.pop - dt * 1.6);
+    const sc = o.s * (1 + o.hover * 0.18 + Math.sin(o.pop * Math.PI) * 0.35);
+    o.inner.scale.setScalar(sc);
+    o.mat.emissiveIntensity = o.hover * 0.16;
+    if(o.hang) o.swing.rotation.z = Math.sin(t * 1.3 + o.phase) * 0.07;
+    else o.swing.rotation.z = Math.sin(t * 0.9 + o.phase) * 0.015;
+  }
+
+  if(snow.visible){
+    const p = snowGeo.attributes.position.array;
+    for(let i = 0; i < SNOW_N; i++){
+      p[i*3+1] -= snowVel[i] * dt;
+      p[i*3] += Math.sin(t * 0.6 + snowPh[i]) * 0.25 * dt;
+      p[i*3+2] += Math.cos(t * 0.5 + snowPh[i]) * 0.2 * dt;
+      if(p[i*3+1] < 0){ p[i*3+1] = 30 + Math.random() * 3; p[i*3] = (Math.random() - 0.5) * 70; p[i*3+2] = (Math.random() - 0.5) * 70; }
+    }
+    snowGeo.attributes.position.needsUpdate = true;
+  }
+  dust.rotation.y = t * 0.05;
+  dustMat.opacity = 0.55 + Math.sin(t * 1.7) * 0.25;
+  stars.material.opacity = 0.75 + Math.sin(t * 0.7) * 0.1;
+
+  composer.render();
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); bloom.resolution.set(innerWidth, innerHeight);
+  resizeFx();
+});
+
+/* ---------------- Boot ---------------- */
+async function boot(){
+  const fontLoads = Promise.all([
+    document.fonts.load('700 40px "Aref Ruqaa"', 'من ماركو'),
+    document.fonts.load('800 30px "Cairo"', '١٢٣'),
+  ]).catch(() => {});
+  await Promise.race([fontLoads, new Promise(r => setTimeout(r, 3500))]);
+  buildGifts();
+  buildGrid();
+  updateProgress();
+  requestAnimationFrame(frame);
+  const btn = $('#enterBtn');
+  btn.disabled = false; btn.textContent = 'افتحي الشجرة ✨';
+  btn.onclick = () => {
+    Audio.play();
+    $('#intro').classList.add('gone');
+    document.body.classList.add('entered');
+    entered = true;
+    flyFrom.copy(camera.position);
+    const d = idealDistance();
+    flyTo.set(0, TARGET.y + d * 0.18, d);
+    flyT = reduceMotion ? 0.99 : 0;
+    setTimeout(() => $('#hint').classList.add('fade'), 12000);
+  };
+}
+boot();
+</script>
+</body>
+</html>
