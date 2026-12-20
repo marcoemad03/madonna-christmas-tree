@@ -244,7 +244,7 @@
       <span class="g-tag">إلى دكتور مادونا 💌</span>
     </button>
     <p class="gate-hint" id="gateHint">بنجهّز المفاجأة…</p>
-    <p class="gate-sub">🎶 اضغطي على الهدية والترانيم هتشتغل</p>
+    <p class="gate-sub">🎶 علّي الصوت… الترانيم بتبدأ لوحدها</p>
   </div>
   <div id="home" class="stage" hidden>
     <p class="eyebrow">عيد ميلاد مجيد 🎄</p>
@@ -1292,6 +1292,8 @@ function starEaster(x, y){
 
 /* ---------- Arabic Christmas hymns (official "Better Life – الحياة الأفضل" YouTube channel) ---------- */
 const HYMNS = [
+  { id: 'PjKdv-wGEF8', t: 'ربنا ربنا جه علشانا — فريق روح الله' },
+  { id: 'm3KqQdCJE3g', t: 'أرض افرحي — فريق قلب داود' },
   { id: 'zBfpiASjtkI', t: 'أفراح الميلاد — الحياة الأفضل' },
   { id: 'LpmtyqxUfbk', t: 'في الميلاد — الحياة الأفضل' },
   { id: 'YwatXz3_K4Q', t: 'يوم ميلاد ملكنا — الحياة الأفضل رايز' },
@@ -1311,7 +1313,7 @@ const Music = (() => {
         yt = new YT.Player('yt', {
           videoId: HYMNS[idx].id, width: '128', height: '72',
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, controls: 0, disablekb: 1, iv_load_policy: 3 },
-          events: { onReady: () => { ready = true; setTitle(); if(started){ card.hidden = false; if(mode !== 'yt') try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {} } }, onStateChange: onState, onError: onErr }
+          events: { onReady: () => { ready = true; setTitle(); card.hidden = false; if(started){ if(mode !== 'yt') try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {} } else tryAuto(); }, onStateChange: onState, onError: onErr }
         });
       } catch(e) {}
     };
@@ -1326,6 +1328,11 @@ const Music = (() => {
   }
   function onErr(){ if(++fails >= HYMNS.length){ ready = false; card.hidden = true; fallback(); return; } next(1); }
   function next(d){ idx = (idx + d + HYMNS.length) % HYMNS.length; setTitle(); if(ready) try { yt.loadVideoById(HYMNS[idx].id); } catch(e) {} }
+  // try to start on its own; browsers that block sound wait for the first touch, from the beginning of the hymn
+  function tryAuto(){
+    try { yt.unMute(); yt.setVolume(85); yt.playVideo(); } catch(e) {}
+    setTimeout(() => { if(mode !== 'yt' && !started) try { yt.pauseVideo(); yt.seekTo(0, true); } catch(e) {} }, 1600);
+  }
   function fallback(){ if(mode === 'yt') return; mode = 'box'; Audio.play(); syncMusicBtn(true); }
   function start(){
     started = true;
@@ -1347,6 +1354,14 @@ const Music = (() => {
   return { loadApi, start, toggle, get started(){ return started; } };
 })();
 btnMusic.onclick = () => Music.toggle();
+{
+  const firstTouch = e => {
+    removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true);
+    if(e.target.closest && e.target.closest('#player, #btnMusic')) return;
+    if(!Music.started) Music.start();
+  };
+  addEventListener('pointerdown', firstTouch, true); addEventListener('keydown', firstTouch, true);
+}
 
 /* ---------- toast helper ---------- */
 let toastTimer = null;
